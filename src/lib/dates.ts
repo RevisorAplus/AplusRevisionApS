@@ -48,7 +48,7 @@ export function slotText(day: Day, time: string) {
 }
 
 export function wishText(day: Day, time: string) {
-  return `${day.date} kl. ${time}`;
+  return slotText(day, time);
 }
 
 export function icsFor(day: Day, time: string, title: string) {

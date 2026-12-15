@@ -135,8 +135,10 @@ export function FlowLayout() {
         </div>
       </header>
       <main><Outlet /></main>
-      <div className="wrap small muted" style={{ paddingBottom: 30 }}>
-        A+ Revision ApS, telefon <a href="tel:+4550295159">+45 50 29 51 59</a>, <a href="mailto:revisor@aplusrevision.dk">revisor@aplusrevision.dk</a>
+      <div className="wrap small muted flowfoot">
+        <span>A+ Revision ApS</span>
+        <a href="tel:+4550295159">Telefon +45 50 29 51 59</a>
+        <a href="mailto:revisor@aplusrevision.dk">revisor@aplusrevision.dk</a>
       </div>
     </>
   );

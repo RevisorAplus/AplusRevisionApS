@@ -17,6 +17,10 @@ export const PRICE_TABLE = {
   economicAddon: 100,
 };
 
+export const KNOWN_PROGRAMS = ['Dinero', 'Billy', 'e-conomic', 'Jeg har intet regnskabsprogram'];
+export const NO_PROGRAM = 'Jeg har intet regnskabsprogram';
+export const MAX_COMPANIES = 5;
+
 export interface LeadCompany {
   name: string; cvr: string; form?: string; address?: string; zip?: string; city?: string;
   service: 'komplet' | 'aarsregnskab';
@@ -31,6 +35,7 @@ export interface LeadData {
   totals: { monthlyExVat: number; oneTimeExVat: number; monthlyInclVat: number; oneTimeInclVat: number };
   terms?: { accepted: boolean; acceptedAt: string; annualBinding6Months: boolean };
   meeting?: { wish: string; wishText: string };
+  flags?: { honeypot?: boolean; tooFast?: boolean };
   source?: { page: string; prefill: string };
 }
 
@@ -78,6 +83,48 @@ export function isReservedAddress(email: string) {
   );
 }
 
+/** True for anything that looks like a link or an address. User input must never carry those into a mail. */
+export const looksLikeUrl = (s: unknown) => /(https?:|ftp:|www\.|@|[a-z0-9-]+\.(com|dk|net|org|io|ru|xyz|top|info|biz|me|co|de|se|no|uk|cn|tk|ly|link|click)\b)/i.test(String(s ?? ''));
+
+const text = (v: unknown, max: number, min = 1): v is string =>
+  // eslint-disable-next-line no-control-regex
+  typeof v === 'string' && v.length >= min && v.length <= max && !/[\u0000-\u001f<>]/.test(v) && !looksLikeUrl(v);
+const isInt = (v: unknown, min: number, max: number): v is number => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
+
+/** Returns '' when the structured data matches the price list and shape exactly, otherwise a short reason. */
+export function validateLeadData(d: unknown, rowEmail: string): string {
+  if (!d || typeof d !== 'object') return 'ikke et objekt';
+  const x = d as LeadData;
+  if (x.version !== 1 || x.kind !== 'signup') return 'ukendt version';
+  if (!Array.isArray(x.companies) || x.companies.length < 1 || x.companies.length > MAX_COMPANIES) return 'antal virksomheder';
+  if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(rowEmail) || rowEmail.length > 254) return 'e-mail';
+  if (!text(x.contact?.name, 100)) return 'kontaktperson';
+  let monthly = 0;
+  let once = 0;
+  for (const c of x.companies) {
+    if (!c || typeof c !== 'object') return 'virksomhed';
+    if (!text(c.name, 200) || !/^\d{8}$/.test(String(c.cvr))) return 'navn eller CVR';
+    for (const f of [c.form, c.address, c.zip, c.city]) if (f !== undefined && f !== '' && !text(f, 200)) return 'adresse';
+    if (c.service === 'komplet') {
+      if (!PRICE_TABLE.tiers.some(([m]) => m === c.tier)) return 'ukendt trin';
+      if (!isInt(c.employees, 0, 999)) return 'ansatte';
+      if (!KNOWN_PROGRAMS.includes(String(c.program))) return 'program';
+      if (typeof c.economicAddon !== 'boolean' || (c.economicAddon && c.program !== NO_PROGRAM)) return 'tilvalg';
+      if (c.monthlyExVat !== expectedAmount(c)) return 'pris';
+      monthly += c.monthlyExVat;
+    } else if (c.service === 'aarsregnskab') {
+      if (!(c.type && c.type in PRICE_TABLE.annual)) return 'ukendt type';
+      if (!text(c.fiscalYear, 40) || typeof c.existingCustomer !== 'boolean') return 'regnskabsår';
+      if (c.oneTimeExVat !== expectedAmount(c)) return 'pris';
+      once += c.oneTimeExVat;
+    } else return 'ukendt ydelse';
+  }
+  const t = x.totals;
+  if (!t || t.monthlyExVat !== monthly || t.oneTimeExVat !== once) return 'totaler';
+  if (x.meeting !== undefined && !(typeof x.meeting.wishText === 'string' && /^[\p{L}]{3,12} \d{2}-\d{2}-\d{4} kl\. \d{2}:\d{2}$/u.test(x.meeting.wishText))) return 'mødetid';
+  return '';
+}
+
 export const isTestRow = (row: LeadRow) => row.status === 'test' || row.lead_data?.test === true;
 export const isSignup = (row: LeadRow) => SIGNUP_SOURCES.includes(String(row.source)) && !!row.lead_data && Array.isArray(row.lead_data.companies);
 
@@ -85,7 +132,7 @@ const SERVICE_NAME = { komplet: 'Komplet regnskabspakke', aarsregnskab: 'Årsreg
 const TYPE_NAME: Record<string, string> = { enkeltmand: 'Enkeltmand', aps: 'ApS', holding: 'Holding' };
 
 export function companyService(c: LeadCompany) {
-  if (c.service === 'komplet') return `${SERVICE_NAME.komplet}, op til ${c.tier} bilag`;
+  if (c.service === 'komplet') return `${SERVICE_NAME.komplet}, op til ${Number(c.tier) || 0} bilag`;
   return `${SERVICE_NAME.aarsregnskab}, ${TYPE_NAME[c.type ?? ''] ?? oneLine(c.type)}`;
 }
 
@@ -122,7 +169,7 @@ function companyBlock(c: LeadCompany, n: number) {
   ];
   if (c.form) lines.push(['Virksomhedsform', oneLine(c.form)]);
   if (c.service === 'komplet') {
-    lines.push(['Ansatte på løn', String(c.employees ?? '')], ['Regnskabsprogram', oneLine(c.program)]);
+    lines.push(['Ansatte på løn', String(Number(c.employees) || 0)], ['Regnskabsprogram', oneLine(c.program)]);
     if (c.economicAddon) lines.push(['Tilvalg', 'e-conomic-bruger']);
   } else {
     lines.push(['Regnskabsår', oneLine(c.fiscalYear)], ['Eksisterende kunde', c.existingCustomer ? 'Ja' : 'Nej']);

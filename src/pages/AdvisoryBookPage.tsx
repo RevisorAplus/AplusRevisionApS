@@ -89,7 +89,7 @@ export function AdvisoryBookPage() {
         <p className="muted">Vi har modtaget dit ønske om rådgivning. Vi bekræfter tiden på mail til {v.email}.</p>
         <div className="dl">
           <div className="k">Emne</div><div>{v.topic}</div>
-          <div className="k">Ønsket tid</div><div>{slotLabels().join(', ')} – vi bekræfter tiden på mail</div>
+          <div className="k">Ønsket tid</div><div>{slotLabels().join('; ')}. Vi bekræfter tiden på mail.</div>
           <div className="k">Pris</div><div>{kr(ADVISORY_HOURLY)} pr.{NBSP}time {EX_MOMS}, faktureret efterfølgende</div>
         </div>
         <div className="row" style={{ marginTop: 24 }}><Link className="btn" to="/">Gå til forsiden</Link></div>

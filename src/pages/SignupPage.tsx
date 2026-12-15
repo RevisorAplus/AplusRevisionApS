@@ -14,6 +14,7 @@ import { initialState, reducer } from '../signup/reducer';
 import { MAX_COMPANIES, hasAarsregnskab, hasKomplet, isOver, type CompanyState } from '../signup/types';
 import { STEP_LABELS, stepsFor, validateStep, type StepKey } from '../signup/validation';
 
+const MIN_FILL_MS = 10_000;
 const longType = (t: CompanyType) => ANNUAL_ONLY[t].shortLabel;
 const nameOf = (c: CompanyState, i: number) => c.name.trim() || `Virksomhed ${i + 1}`;
 
@@ -40,13 +41,13 @@ function SummaryBox({ companies }: { companies: CompanyState[] }) {
                 <tr key={c.id}>
                   <td>{nameOf(c, l.index)}<small>{sub(c)}</small>
                     {l.payroll > 0 && <small>Løn: {extraEmployees(Number(c.employees))} ekstra {extraEmployees(Number(c.employees)) === 1 ? 'ansat' : 'ansatte'}</small>}
-                    {l.economic > 0 && <small>e-conomic-bruger</small>}
+                    {l.economic > 0 && <small><span className="nw">e-conomic</span>-bruger</small>}
                   </td>
                   <td className="pr">{l.contactOnly ? 'Kontakt os' : kr(l.monthly)}</td>
                 </tr>
               );
             })}
-            <tr className="tot"><td>I alt pr. måned</td><td className="pr">{kr(q.monthlyTotal)}</td></tr>
+            <tr className="tot"><td>I alt pr. måned</td><td className="pr">{q.hasContactOnly ? 'Kontakt os' : kr(q.monthlyTotal)}</td></tr>
           </tbody></table>
         </>
       )}
@@ -69,6 +70,7 @@ function SummaryBox({ companies }: { companies: CompanyState[] }) {
 
 function TotalLine({ companies }: { companies: CompanyState[] }) {
   const q = quoteFor({ companies });
+  if (q.hasContactOnly) return null;
   const parts: JSX.Element[] = [];
   if (q.monthlyTotal > 0) parts.push(<span key="m"><strong>{kr(q.monthlyTotal)}</strong> pr.{NBSP}måned</span>);
   if (q.oneTimeTotal > 0) parts.push(<span key="o"><strong>{kr(q.oneTimeTotal)}</strong> i engangsbeløb for årsregnskab</span>);
@@ -91,6 +93,7 @@ export function SignupPage() {
   const days = useMemo(() => upcomingDays(), []);
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
+  const startedAt = useRef(Date.now());
 
   const steps = stepsFor(state);
   const idx = steps.indexOf(stepKey);
@@ -128,7 +131,7 @@ export function SignupPage() {
     setFailure('');
     try {
       const meeting = komplet && chosenDay ? { wish: `${chosenDay.iso} ${time}`, wishText: slotText(chosenDay, time) } : undefined;
-      const leadData = buildLeadData(state, { now: new Date(), test: isTestMode(), prefill: prefill.current, meeting });
+      const leadData = buildLeadData(state, { now: new Date(), test: isTestMode(), prefill: prefill.current, meeting, flags: { honeypot: !!state.trap, tooFast: Date.now() - startedAt.current < MIN_FILL_MS } });
       await submitLead({
         source: 'signup',
         name: leadData.contact.name,
@@ -166,7 +169,7 @@ export function SignupPage() {
 
   const downloadIcs = () => {
     if (!chosenDay) return;
-    const blob = new Blob([icsFor(chosenDay, time, 'Foreslået opstartsmøde – afventer bekræftelse')], { type: 'text/calendar' });
+    const blob = new Blob([icsFor(chosenDay, time, 'Foreslået opstartsmøde. Tiden afventer bekræftelse.')], { type: 'text/calendar' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'opstartsmoede.ics';
@@ -206,14 +209,17 @@ export function SignupPage() {
           })}
           <div className="k">Fakturering</div>
           <div>{komplet ? `Månedsprisen den 1. i måneden for den forrige måned, 8${NBSP}dages betalingsfrist. ` : ''}{hasAarsregnskab(state.companies) ? `Årsregnskab faktureres bagefter, 8${NBSP}dages betalingsfrist.` : ''}</div>
-          {komplet && chosenDay && (<><div className="k">Ønsket tid</div><div>{wishText(chosenDay, time)} – vi bekræfter tiden på mail</div></>)}
+          {komplet && chosenDay && (<><div className="k">Ønsket tid</div><div>{wishText(chosenDay, time)}. Vi bekræfter tiden på mail.</div></>)}
         </div>
         <h3 style={{ margin: '28px 0 8px' }}>Næste skridt</h3>
         <ol className="donelist">
           <li><strong>Du får en mail med link til din kundeside.</strong> Linket kommer i en separat mail, når din kundeside er klar.</li>
-          {state.companies.some((c) => c.economic && c.program === NO_PROGRAM) && <li>Vi opretter din e-conomic-bruger og sender dig login på e-mail.</li>}
+          {state.companies.some((c) => c.economic && c.program === NO_PROGRAM) && <li>Vi opretter din <span className="nw">e-conomic</span>-bruger og sender dig login på e-mail.</li>}
           {komplet && <li><strong>Mød din faste kontaktperson.</strong> Til opstartsmødet gennemgår vi bilag, bank og moms.</li>}
-          <li><strong>{komplet ? 'Vi overtager bogføringen.' : 'Vi udarbejder årsregnskabet.'}</strong> {komplet ? 'Efter opstartsmødet bogfører vi løbende for dig.' : 'Vi kontakter dig, når vi har modtaget materialet.'}</li>
+          {komplet && <li><strong>Vi overtager bogføringen.</strong> Efter opstartsmødet bogfører vi løbende for dig.</li>}
+          {komplet
+            ? state.companies.map((c, i) => c.service === 'aarsregnskab' && <li key={c.id}><strong>For {nameOf(c, i)} udarbejder vi årsregnskabet</strong>, når vi har modtaget materialet.</li>)
+            : <li><strong>Vi udarbejder årsregnskabet.</strong> Vi kontakter dig, når vi har modtaget materialet.</li>}
         </ol>
         <div className="row" style={{ marginTop: 24 }}>
           {komplet && chosenDay && <button type="button" className="btn line" onClick={downloadIcs}>Føj foreslået tid til kalender</button>}
@@ -365,8 +371,8 @@ export function SignupPage() {
                   <div className={`opt${c.economic ? ' on' : ''}`} style={{ marginTop: 14 }}>
                     <input type="checkbox" id={`co-${i}-economic`} checked={c.economic} onChange={(e) => upd(i, { economic: e.target.checked })} />
                     <label htmlFor={`co-${i}-economic`} style={{ flex: 1 }}>
-                      <strong>e-conomic-bruger</strong><br />
-                      <span className="muted small">Vi opretter din e-conomic-bruger, så du ikke skal købe den selv.</span>
+                      <strong><span className="nw">e-conomic</span>-bruger</strong><br />
+                      <span className="muted small">Vi opretter din <span className="nw">e-conomic</span>-bruger, så du ikke skal købe den selv.</span>
                     </label>
                     <div style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>+{kr(ECONOMIC_ADDON_PRICE)}/md.<br /><span className="small muted" style={{ fontWeight: 400 }}>{EX_MOMS}</span></div>
                   </div>
@@ -404,12 +410,17 @@ export function SignupPage() {
             </tbody></table>
             <h3 style={{ margin: '26px 0 6px' }}>Aftalen i korte træk</h3>
             <ul className="plain">
-              <li>Du får en faktura den 1. i måneden for den forrige måned, med 8{NBSP}dages betalingsfrist.</li>
-              <li>Har du flere bilag end valgt i en måned, betaler du prisen for næste trin den måned.</li>
-              <li>Du kan skifte antal bilag fra næste måned.</li>
-              <li>Ingen binding: Du kan opsige til udgangen af måneden. Når vi har lavet dit årsregnskab, er der 6 måneders binding fra den dag, medmindre du allerede har været kunde i over 6 måneder.</li>
-              {hasAarsregnskab(state.companies) && <li>Årsregnskab bestilt alene faktureres bagefter. Der er 6 måneders binding efter udarbejdet årsregnskab, medmindre du allerede har været kunde i over 6 måneder.</li>}
-              <li>Bilag: købsfakturaer, salgsfakturaer, kvitteringer og kreditnotaer. Bankposteringer og lønkørsler tæller ikke.</li>
+              {komplet && (<>
+                <li>Du får en faktura den 1. i måneden for den forrige måned, med 8{NBSP}dages betalingsfrist.</li>
+                <li>Har du flere bilag end valgt i en måned, betaler du prisen for næste trin den måned.</li>
+                <li>Du kan skifte antal bilag fra næste måned.</li>
+                <li>Ingen binding: Du kan opsige til udgangen af måneden. Når vi har lavet dit årsregnskab, er der 6 måneders binding fra den dag, medmindre du allerede har været kunde i over 6 måneder.</li>
+                <li>Bilag: købsfakturaer, salgsfakturaer, kvitteringer og kreditnotaer. Bankposteringer og lønkørsler tæller ikke.</li>
+              </>)}
+              {hasAarsregnskab(state.companies) && (<>
+                <li>Årsregnskab bestilt alene faktureres bagefter, med 8{NBSP}dages betalingsfrist.</li>
+                {!komplet && <li>Der er 6 måneders binding efter udarbejdet årsregnskab, medmindre du allerede har været kunde i over 6 måneder.</li>}
+              </>)}
             </ul>
             <div className={`opt${state.accepted ? ' on' : ''}`} style={{ marginTop: 18 }}>
               <input type="checkbox" id="accept" checked={state.accepted} onChange={(e) => { dispatch({ type: 'accepted', value: e.target.checked }); clearErr('accept'); }} aria-describedby={errors.accept ? 'accept-err' : undefined} />
@@ -429,7 +440,7 @@ export function SignupPage() {
             <p className="muted">Videomøde på 30 minutter, hvor vi gennemgår din bogføring og kommer i gang. Vælg den tid, du ønsker. Vi bekræfter tiden på mail.</p>
             <SlotPicker days={days} selected={state.slot ? [state.slot] : []} onToggle={(k) => { dispatch({ type: 'slot', value: k }); clearErr('slot'); }} single />
             {errors.slot && <p className="err" id="slot" role="alert">{errors.slot}</p>}
-            {chosenDay && <div className="callout" role="status">Ønsket tid: {wishText(chosenDay, time)} – vi bekræfter tiden på mail</div>}
+            {chosenDay && <div className="callout" role="status">Ønsket tid: {wishText(chosenDay, time)}. Vi bekræfter tiden på mail.</div>}
             {failure && <div className="errbox" role="alert">{failure}</div>}
             <Nav label="Bekræft tilmelding" />
           </>

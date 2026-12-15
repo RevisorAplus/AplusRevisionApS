@@ -87,6 +87,82 @@ describe('signup with two companies', () => {
     expect(text).not.toContain('Forslag');
     expect(screen.getByRole('button', { name: 'Føj foreslået tid til kalender' })).toBeInTheDocument();
     expect(console.info).toHaveBeenCalledTimes(1);
+    const row = (console.info as unknown as ReturnType<typeof vi.fn>).mock.calls[0][1] as { lead_data: { flags: { tooFast: boolean; honeypot: boolean } } };
+    expect(row.lead_data.flags).toEqual({ honeypot: false, tooFast: true });
+  });
+
+  it('årsregnskab only: vilkår shows no monthly bullets, and a slow fill is not flagged', async () => {
+    let t = 5_000_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => t);
+    const u = userEvent.setup();
+    renderSignup('/tilmelding?ydelse=aarsregnskab&type=aps');
+    t += 60_000;
+    await u.type(screen.getByLabelText(/Virksomhedens navn/), 'Fjordlys Holding ApS');
+    await u.click(screen.getByRole('button', { name: 'Fortsæt' }));
+    await u.type(document.getElementById('co-0-cvr')!, '91827365');
+    await u.type(document.getElementById('co-0-address')!, 'Fjordvej 1');
+    await u.type(document.getElementById('co-0-zip')!, '2100');
+    await u.type(document.getElementById('co-0-city')!, 'København Ø');
+    await u.type(document.getElementById('co-0-fiscal')!, '2025');
+    await u.click(document.getElementById('co-0-existing')!);
+    await u.type(document.getElementById('contact-name')!, 'Mette Fjord');
+    await u.type(document.getElementById('contact-phone')!, '50295159');
+    await u.type(document.getElementById('contact-email')!, 'mette@fjordlys.example');
+    await u.click(screen.getByRole('button', { name: 'Fortsæt' }));
+    const text = norm(document.body.textContent);
+    expect(text).not.toMatch(/faktura den 1\.|flere bilag end valgt|skifte antal bilag/);
+    expect(text).toContain('6 måneders binding');
+    await u.click(screen.getByLabelText(/Jeg accepterer/));
+    await u.click(screen.getByRole('button', { name: 'Accepter og bekræft tilmelding' }));
+    await screen.findByRole('heading', { level: 1, name: 'Velkommen som kunde' });
+    const row = (console.info as unknown as ReturnType<typeof vi.fn>).mock.calls[0][1] as { lead_data: { flags: { tooFast: boolean } } };
+    expect(row.lead_data.flags.tooFast).toBe(false);
+    expect(norm(document.body.textContent)).toContain('Vi udarbejder årsregnskabet');
+  });
+
+  it('shows Kontakt os in the summary for over 1.000 bilag', async () => {
+    const u = userEvent.setup();
+    renderSignup();
+    await u.selectOptions(screen.getByLabelText('Antal bilag pr. måned'), 'over');
+    const box = screen.getByText('Dit valg').closest('.box') as HTMLElement;
+    expect(norm(box.textContent)).toContain('I alt pr. månedKontakt os');
+    expect(norm(box.textContent)).not.toContain('0 kr.');
+  });
+
+  it('mixed signup names the årsregnskab company on Velkommen', async () => {
+    const u = userEvent.setup();
+    renderSignup();
+    await u.type(screen.getByLabelText(/Virksomhedens navn/), 'Fjordlys Demo ApS');
+    await u.click(screen.getByRole('button', { name: 'Tilføj virksomhed' }));
+    await u.type(screen.getAllByLabelText(/Virksomhedens navn/)[1], 'Fjordlys Holding ApS');
+    await u.click(screen.getAllByRole('radio', { name: 'Årsregnskab' })[1]);
+    await u.click(screen.getByRole('button', { name: 'Fortsæt' }));
+    for (const i of [0, 1]) {
+      await u.type(document.getElementById(`co-${i}-cvr`)!, `9182736${4 + i}`);
+      await u.type(document.getElementById(`co-${i}-address`)!, 'Fjordvej 1');
+      await u.type(document.getElementById(`co-${i}-zip`)!, '2100');
+      await u.type(document.getElementById(`co-${i}-city`)!, 'København Ø');
+    }
+    await u.type(document.getElementById('co-0-employees')!, '1');
+    await u.type(document.getElementById('co-1-fiscal')!, '2025');
+    await u.click(document.getElementById('co-1-existing')!);
+    await u.type(document.getElementById('contact-name')!, 'Mette Fjord');
+    await u.type(document.getElementById('contact-phone')!, '50295159');
+    await u.type(document.getElementById('contact-email')!, 'mette@fjordlys.example');
+    await u.click(screen.getByRole('button', { name: 'Fortsæt' }));
+    await u.click(screen.getByLabelText('Dinero'));
+    await u.click(screen.getByRole('button', { name: 'Fortsæt' }));
+    const t = norm(document.body.textContent);
+    expect(t).toContain('faktura den 1.');
+    expect(t).toContain('flere bilag end valgt');
+    await u.click(screen.getByLabelText(/Jeg accepterer/));
+    await u.click(screen.getByRole('button', { name: 'Accepter og fortsæt' }));
+    await u.click(screen.getAllByRole('button', { pressed: false }).find((b) => /^\d\d:\d\d$/.test(b.textContent ?? ''))!);
+    await u.click(screen.getByRole('button', { name: 'Bekræft tilmelding' }));
+    await screen.findByRole('heading', { level: 1, name: 'Velkommen som kunde' });
+    const v = norm(document.body.textContent);
+    expect(v).toContain('For Fjordlys Holding ApS udarbejder vi årsregnskabet');
+    expect(v).toMatch(/Ønsket tid[a-zæøå]+dag \d{2}-\d{2}-\d{4} kl\. \d{2}:\d{2}/);
   });
 
   it('a pure årsregnskab customer gets no meeting', async () => {

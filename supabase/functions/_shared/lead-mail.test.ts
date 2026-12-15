@@ -89,13 +89,14 @@ describe('mail text', () => {
   });
 });
 
-function setup(r: LeadRow | null, opts: { recent?: number; resend?: number } = {}) {
+function setup(r: LeadRow | null, opts: { recent?: number; resend?: number; sent?: Array<{ confirmation_sent_at: string }> } = {}) {
   const calls: Array<{ url: string; init?: RequestInit }> = [];
   const f = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
     const u = String(url);
     calls.push({ url: u, init });
     if (u.includes('api.resend.com')) return new Response('{}', { status: opts.resend ?? 200 });
     if (u.includes('id=eq.') && (init?.method ?? 'GET') === 'GET') return new Response(JSON.stringify(r ? [r] : []));
+    if (u.includes('confirmation_sent_at=gte')) return new Response(JSON.stringify(opts.sent ?? []));
     if (u.includes('email=eq.')) return new Response(JSON.stringify(Array.from({ length: opts.recent ?? 1 }, (_, i) => ({ id: String(i) }))));
     return new Response('{}');
   }) as unknown as typeof fetch;
@@ -210,5 +211,87 @@ describe('list-website-signups handler', () => {
     expect(url).toContain('order=created_at.desc');
     expect(url).toContain('source=in.(signup,annual_accounts)');
     expect(url).toContain('created_at=lt.2026-12-15T10:00:00.000Z');
+  });
+});
+
+describe('anti-abuse', () => {
+  const sendsCustomer = (m: Array<{ subject: string }>) => m.some((x) => x.subject === 'Vi har modtaget din tilmelding');
+  const withData = (mut: (d: LeadData) => void) => {
+    const d = leadData({ contact: { name: 'Mette Fjord', email: 'kunde@firma.dk', phone: '1' } });
+    mut(d);
+    return row({ email: 'kunde@firma.dk', lead_data: d });
+  };
+
+  it.each([
+    ['unknown tier', (d: LeadData) => { d.companies[0].tier = 61; }],
+    ['unknown type', (d: LeadData) => { d.companies[1].type = 'a-s'; }],
+    ['unknown program', (d: LeadData) => { d.companies[0].program = 'Evil'; }],
+    ['add-on without the no-program choice', (d: LeadData) => { d.companies[0].economicAddon = true; d.companies[0].monthlyExVat = 1595; d.totals.monthlyExVat = 1595; }],
+    ['changed price', (d: LeadData) => { d.companies[0].monthlyExVat = 1; d.totals.monthlyExVat = 1; }],
+    ['unknown service', (d: LeadData) => { (d.companies[0] as { service: string }).service = 'gratis'; }],
+    ['too many companies', (d: LeadData) => { d.companies = Array.from({ length: 6 }, () => d.companies[1]); }],
+    ['url in company name', (d: LeadData) => { d.companies[0].name = 'Se https://evil.example/x'; }],
+    ['domain in company name', (d: LeadData) => { d.companies[0].name = 'win-prize.ru ApS'; }],
+    ['address in contact name', (d: LeadData) => { d.contact.name = 'a@b.dk'; }],
+    ['bad meeting text', (d: LeadData) => { d.meeting = { wish: 'x', wishText: 'klik her nu' }; }],
+  ])('internal mail only for %s', async (_n, mut) => {
+    const { f, resend } = setup(withData(mut));
+    const res = await handleNotify(req({ id: ID }), env, f, NOW);
+    expect(res.status).toBe(200);
+    expect(resend()).toHaveLength(1);
+    expect(sendsCustomer(resend())).toBe(false);
+    expect(resend()[0].text).toContain('Bekræftelse ikke sendt');
+  });
+
+  it('skips the customer mail when the site flags a bot', async () => {
+    for (const flags of [{ honeypot: true }, { tooFast: true }]) {
+      const { f, resend } = setup(withData((d) => { d.flags = flags; }));
+      await handleNotify(req({ id: ID }), env, f, NOW);
+      expect(sendsCustomer(resend())).toBe(false);
+      expect(resend()).toHaveLength(1);
+    }
+  });
+
+  it('sends a valid signup', async () => {
+    const { f, resend } = setup(withData(() => {}));
+    await handleNotify(req({ id: ID }), env, f, NOW);
+    expect(sendsCustomer(resend())).toBe(true);
+  });
+
+  it('applies the global hourly and daily caps, configurable by env', async () => {
+    const stamp = (min: number) => ({ confirmation_sent_at: new Date(NOW.getTime() - min * 60_000).toISOString() });
+    const hour = Array.from({ length: 20 }, () => stamp(5));
+    const a = setup(withData(() => {}), { sent: hour });
+    await handleNotify(req({ id: ID }), env, a.f, NOW);
+    expect(sendsCustomer(a.resend())).toBe(false);
+    expect(a.resend()[0].text).toContain('loftet');
+
+    const day = Array.from({ length: 60 }, (_, i) => stamp(120 + i));
+    const b = setup(withData(() => {}), { sent: day });
+    await handleNotify(req({ id: ID }), env, b.f, NOW);
+    expect(sendsCustomer(b.resend())).toBe(false);
+
+    const c = setup(withData(() => {}), { sent: Array.from({ length: 2 }, () => stamp(5)) });
+    await handleNotify(req({ id: ID }), { ...env, LEAD_MAIL_MAX_PER_HOUR: '2' }, c.f, NOW);
+    expect(sendsCustomer(c.resend())).toBe(false);
+
+    const d = setup(withData(() => {}), { sent: Array.from({ length: 19 }, () => stamp(5)) });
+    await handleNotify(req({ id: ID }), env, d.f, NOW);
+    expect(sendsCustomer(d.resend())).toBe(true);
+  });
+
+  it('escapes and limits every user value in both mails', () => {
+    const d = leadData();
+    d.companies[0].name = `<b>${'x'.repeat(500)}</b>`;
+    d.contact.name = '"><script>alert(1)</script>';
+    d.companies[0].program = '<i>p</i>';
+    const r = row({ lead_data: d });
+    const internal = buildInternalMail(r, { test: false });
+    const customer = buildCustomerMail(r);
+    for (const m of [internal.html, customer.html]) {
+      expect(m).not.toMatch(/<script|<b>|<i>/);
+    }
+    expect(internal.text).not.toContain('x'.repeat(201));
+    expect(customer.text).not.toContain('x'.repeat(201));
   });
 });

@@ -13,5 +13,7 @@ Deno.serve((req) =>
     SUPABASE_SERVICE_ROLE_KEY: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),
     LEAD_MAIL_FROM: Deno.env.get('LEAD_MAIL_FROM'),
     LEAD_MAIL_DRY_RUN: Deno.env.get('LEAD_MAIL_DRY_RUN'),
+    LEAD_MAIL_MAX_PER_HOUR: Deno.env.get('LEAD_MAIL_MAX_PER_HOUR'),
+    LEAD_MAIL_MAX_PER_DAY: Deno.env.get('LEAD_MAIL_MAX_PER_DAY'),
   }, fetch),
 );

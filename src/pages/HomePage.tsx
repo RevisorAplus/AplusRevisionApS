@@ -17,7 +17,7 @@ export function HomePage() {
             </p>
             <div className="row">
               <Link className="btn" to="/tilmelding">Bliv kunde</Link>
-              <Link to="/priser">Se priser</Link>
+              <Link className="btn line" to="/priser">Se priser</Link>
             </div>
             <p className="note">
               Du betaler ikke på forhånd. Fakturaen kommer bagefter, og du får én fast kontaktperson. Vi laver bogføring og regnskab, ikke lovpligtig revision.
@@ -58,7 +58,7 @@ export function HomePage() {
         <div className="wrap two">
           <div>
             <h2>Regnskabsprogrammer</h2>
-            <p>Vi arbejder med Dinero, Billy, e-conomic og Salary. Billy, Salary og Ageras er vores samarbejdspartnere.</p>
+            <p>Vi arbejder med Dinero, Billy, <span className="nw">e-conomic</span> og Salary. Billy, Salary og Ageras er vores samarbejdspartnere.</p>
           </div>
           <div>
             <h2>Kontakt</h2>

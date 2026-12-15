@@ -1,5 +1,5 @@
 import {
-  DEFAULT_FROM, INTERNAL_TO, buildCustomerMail, buildInternalMail, isReservedAddress, isSignup, isTestRow, oneLine,
+  DEFAULT_FROM, INTERNAL_TO, buildCustomerMail, buildInternalMail, isReservedAddress, isSignup, isTestRow, oneLine, validateLeadData,
   type LeadRow,
 } from './lead-mail.ts';
 
@@ -9,6 +9,8 @@ export interface NotifyEnv {
   SUPABASE_SERVICE_ROLE_KEY?: string;
   LEAD_MAIL_FROM?: string;
   LEAD_MAIL_DRY_RUN?: string;
+  LEAD_MAIL_MAX_PER_HOUR?: string;
+  LEAD_MAIL_MAX_PER_DAY?: string;
 }
 
 const CORS = {
@@ -19,6 +21,9 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_AGE_MS = 10 * 60 * 1000;
 const MAX_PER_HOUR = 3;
+const DEFAULT_GLOBAL_HOUR = 20;
+const DEFAULT_GLOBAL_DAY = 60;
+const limit = (v: string | undefined, d: number) => (v && Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : d);
 
 export async function handleNotify(req: Request, env: NotifyEnv, fetchFn: typeof fetch, now = new Date()): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
@@ -69,22 +74,42 @@ export async function handleNotify(req: Request, env: NotifyEnv, fetchFn: typeof
 
   let customerSkip = '';
   const notes: string[] = [];
-  if (!fromRow || !isSignup(row)) customerSkip = 'not a signup';
-  else if (test) customerSkip = 'test';
-  else if (dry) customerSkip = 'dry run';
-  else if (row.confirmation_sent_at) customerSkip = 'already sent';
-  else if (isReservedAddress(row.email ?? '')) customerSkip = 'reserved address';
-  else if (canRead) {
-    const since = new Date(now.getTime() - 60 * 60 * 1000).toISOString();
+  const skip = (reason: string, note?: string) => {
+    customerSkip = reason;
+    if (note) notes.push(note);
+  };
+  const eligible = fromRow && isSignup(row);
+  if (!eligible) skip('not a signup');
+  else if (test) skip('test');
+  else if (dry) skip('dry run');
+  else if (row.confirmation_sent_at) skip('already sent');
+  else if (isReservedAddress(row.email ?? '')) skip('reserved address');
+  else if (row.lead_data?.flags?.honeypot || row.lead_data?.flags?.tooFast) skip('bot suspicion', 'Bekræftelse ikke sendt: formularen så ud til at være udfyldt af en robot');
+  else {
+    const invalid = validateLeadData(row.lead_data, row.email ?? '');
+    if (invalid) skip('invalid data', `Bekræftelse ikke sendt: tilmeldingsdata kunne ikke valideres (${invalid})`);
+  }
+  if (!customerSkip && canRead) {
+    const hourAgo = new Date(now.getTime() - 60 * 60 * 1000).toISOString();
+    const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
     try {
-      const r = await fetchFn(`${env.SUPABASE_URL}/rest/v1/contact_leads?email=eq.${encodeURIComponent(row.email ?? '')}&created_at=gte.${encodeURIComponent(since)}&select=id&limit=20`, { headers: dbHeaders });
+      const r = await fetchFn(`${env.SUPABASE_URL}/rest/v1/contact_leads?email=eq.${encodeURIComponent(row.email ?? '')}&created_at=gte.${encodeURIComponent(hourAgo)}&select=id&limit=20`, { headers: dbHeaders });
       const n = r.ok ? ((await r.json()) as unknown[]).length : 0;
-      if (n > MAX_PER_HOUR) {
-        customerSkip = 'too many';
-        notes.push('Bekræftelse ikke sendt: for mange tilmeldinger fra samme adresse');
-      }
+      if (n > MAX_PER_HOUR) skip('too many', 'Bekræftelse ikke sendt: for mange tilmeldinger fra samme adresse');
     } catch (e) {
       console.error('rate check failed', (e as Error).message);
+    }
+    if (!customerSkip) {
+      try {
+        const r = await fetchFn(`${env.SUPABASE_URL}/rest/v1/contact_leads?confirmation_sent_at=gte.${encodeURIComponent(dayAgo)}&select=confirmation_sent_at&limit=500`, { headers: dbHeaders });
+        const sent = r.ok ? ((await r.json()) as Array<{ confirmation_sent_at: string }>) : [];
+        const lastHour = sent.filter((x) => x.confirmation_sent_at >= hourAgo).length;
+        if (lastHour >= limit(env.LEAD_MAIL_MAX_PER_HOUR, DEFAULT_GLOBAL_HOUR) || sent.length >= limit(env.LEAD_MAIL_MAX_PER_DAY, DEFAULT_GLOBAL_DAY)) {
+          skip('global cap', 'Bekræftelse ikke sendt: loftet for antal bekræftelser pr. time eller døgn er nået');
+        }
+      } catch (e) {
+        console.error('global cap check failed', (e as Error).message);
+      }
     }
   }
 

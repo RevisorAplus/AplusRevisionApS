@@ -14,7 +14,7 @@ export function AboutPage() {
             <h2 style={{ marginTop: 34 }}>Sådan arbejder vi</h2>
             <ul className="tick">
               <li>Én fast kontaktperson, der kender din virksomhed</li>
-              <li>Vi arbejder i Dinero, Billy og e-conomic, så du kan se tallene i det system, du kender</li>
+              <li>Vi arbejder i Dinero, Billy og <span className="nw">e-conomic</span>, så du kan se tallene i det system, du kender</li>
               <li>Vi skriver, når der er noget, du skal vide</li>
               <li>Fast månedspris efter antal bilag</li>
             </ul>

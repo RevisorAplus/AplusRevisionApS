@@ -20,6 +20,7 @@ export interface SignupLeadData {
   totals: { monthlyExVat: number; oneTimeExVat: number; monthlyInclVat: number; oneTimeInclVat: number };
   terms: { accepted: boolean; acceptedAt: string; annualBinding6Months: boolean };
   meeting?: { wish: string; wishText: string };
+  flags: { honeypot: boolean; tooFast: boolean };
   source: { page: string; prefill: string };
 }
 
@@ -36,6 +37,7 @@ export interface BuildOptions {
   test: boolean;
   prefill: string;
   meeting?: { wish: string; wishText: string };
+  flags?: { honeypot: boolean; tooFast: boolean };
 }
 
 export function buildLeadData(s: SignupState, o: BuildOptions): SignupLeadData {
@@ -62,6 +64,7 @@ export function buildLeadData(s: SignupState, o: BuildOptions): SignupLeadData {
     totals: { monthlyExVat: q.monthlyTotal, oneTimeExVat: q.oneTimeTotal, monthlyInclVat: q.monthlyInclVat, oneTimeInclVat: q.oneTimeInclVat },
     terms: { accepted: s.accepted, acceptedAt: o.now.toISOString(), annualBinding6Months: hasAarsregnskab(s.companies) },
     ...(hasKomplet(s.companies) && o.meeting ? { meeting: o.meeting } : {}),
+    flags: o.flags ?? { honeypot: false, tooFast: false },
     source: { page: '/tilmelding', prefill: o.prefill },
   };
 }

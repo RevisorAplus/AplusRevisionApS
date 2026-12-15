@@ -36,7 +36,7 @@ function FullCard({ max, band, fav, desc }: { max: number; band: string; fav?: b
       <Price amount={tierPrice(max)} unit="/md." />
       <IncludedList />
       <div className="cta">
-        <Link className={`btn${fav ? '' : ' line'}`} to={`/tilmelding?ydelse=komplet&bilag=${max}`}>Vælg {max} bilag</Link>
+        <Link className={`btn${fav ? '' : ' line'}`} to={`/tilmelding?ydelse=komplet&bilag=${max}`}>Vælg {num(max)} bilag</Link>
       </div>
     </div>
   );
@@ -72,7 +72,7 @@ export function TierPickCard() {
         {over ? (
           <Link className="btn line" to="/kontakt">Kontakt os</Link>
         ) : (
-          <Link className="btn line" to={`/tilmelding?ydelse=komplet&bilag=${max}`}>Vælg {max} bilag</Link>
+          <Link className="btn line" to={`/tilmelding?ydelse=komplet&bilag=${max}`}>Vælg {num(max)} bilag</Link>
         )}
       </div>
     </div>
@@ -190,7 +190,7 @@ export function ServiceTabs({ heading = 'Ydelser og priser', headingLevel = 2 }:
       <div className="pc-foot">
         <div>
           <p>Rådgivning faktureres særskilt: {kr(ADVISORY_HOURLY)} pr.{NBSP}time {EX_MOMS}. <Link to="/raadgivning/book">Book en tid</Link></p>
-          <p className="small">Har du intet regnskabsprogram, opretter vi en e-conomic-bruger til {kr(ECONOMIC_ADDON_PRICE)} pr.{NBSP}md. {EX_MOMS}.</p>
+          <p className="small">Har du intet regnskabsprogram, opretter vi en <span className="nw">e-conomic</span>-bruger til {kr(ECONOMIC_ADDON_PRICE)} pr.{NBSP}md. {EX_MOMS}.</p>
         </div>
         <p><Link to="/ydelser">Se alle ydelser</Link></p>
       </div>

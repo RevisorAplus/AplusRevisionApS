@@ -32,6 +32,16 @@ describe('guards', () => {
     const bad = files.filter((f) => /\d kr\.|ekskl\. moms/.test(read(f).replace(/\/\/.*$/gm, ''))).map(rel);
     expect(bad).toEqual([]);
   });
+  it('has no double full stop after kr.', () => {
+    const files = srcFiles.filter((f) => f.endsWith('.tsx') || f.endsWith('.ts'));
+    const bad = files.filter((f) => /kr\([^)]*\)\}?\.(?!\w)|kr\.\./.test(read(f).replace(/\.\.\./g, ''))).map(rel);
+    expect(bad).toEqual([]);
+  });
+  it('uses no dashes as punctuation in copy', () => {
+    const files = srcFiles.filter((f) => f.endsWith('.tsx') && !f.includes('Ui.tsx'));
+    const bad = files.filter((f) => /[A-Za-zæøå.!?)] [–—] [A-Za-zæøå]/.test(read(f))).map(rel);
+    expect(bad).toEqual([]);
+  });
   it('migration is safe', () => {
     const sql = read(join(root, 'supabase/migrations/20261216090000_contact_leads_lead_data.sql'));
     const code = sql.replace(/\/\*[\s\S]*?\*\//, '');
@@ -39,6 +49,7 @@ describe('guards', () => {
     expect(sql).not.toMatch(/eyJ|sgwgvgsistjjoqknqwqv/);
     expect(code).toContain('notify_lead_anon_key');
     expect(code).toContain('EXCEPTION WHEN OTHERS');
+    expect(code).toMatch(/anon_key IS NULL OR anon_key = ''[\s\S]*RAISE WARNING[\s\S]*RETURN NEW[\s\S]*net\.http_post/);
     expect(code).not.toMatch(/lead_data'/);
   });
   it('built html has no price placeholders', () => {

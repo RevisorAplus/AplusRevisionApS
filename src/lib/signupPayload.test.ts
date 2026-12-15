@@ -62,6 +62,10 @@ describe('buildLeadData', () => {
           "name": "Mette Fjord",
           "phone": "+45 50 29 51 59",
         },
+        "flags": {
+          "honeypot": false,
+          "tooFast": false,
+        },
         "kind": "signup",
         "meeting": {
           "wish": "2026-12-16 10:00",

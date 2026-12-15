@@ -17,7 +17,7 @@ export function ServicesPage() {
             <div className="r">
               <h3><Link to="/bogforing" style={{ textDecoration: 'none' }}>{SERVICES.komplet.label}</Link></h3>
               <div>
-                <p>Vi bogfører dine bilag hver måned i Dinero, Billy eller e-conomic og afstemmer din bank. Moms, løn og årsregnskab er med.</p>
+                <p>Vi bogfører dine bilag hver måned i Dinero, Billy eller <span className="nw">e-conomic</span> og afstemmer din bank. Moms, løn og årsregnskab er med.</p>
                 <ul className="tick">
                   <li>Bogføring og bankafstemning hver måned</li>
                   <li>Moms opgjort og indberettet</li>
@@ -30,7 +30,7 @@ export function ServicesPage() {
             <div className="r">
               <h3><Link to="/aarsregnskab" style={{ textDecoration: 'none' }}>{SERVICES.aarsregnskab.label}</Link></h3>
               <div>
-                <p>Du kan bestille årsregnskabet alene, uden løbende bogføring. Fast pris {EX_MOMS} pr.{NBSP}årsregnskab: {COMPANY_TYPES.map((k) => `${lc(ANNUAL_ONLY[k].longLabel)} ${kr(ANNUAL_ONLY[k].price)}`).join(', ')}.</p>
+                <p>Du kan bestille årsregnskabet alene, uden løbende bogføring. Fast pris {EX_MOMS} pr.{NBSP}årsregnskab: {COMPANY_TYPES.map((k) => `${lc(ANNUAL_ONLY[k].longLabel)} ${kr(ANNUAL_ONLY[k].price)}`).join(', ')}</p>
                 <p className="small"><Link to="/aarsregnskab">Se priser og bestil</Link></p>
               </div>
             </div>

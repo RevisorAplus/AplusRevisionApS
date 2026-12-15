@@ -22,6 +22,8 @@
       "source":  { "page": "/tilmelding", "prefill": "komplet:60" }
     }
 
+  Missing Vault secret: the trigger still lets the INSERT through, writes a WARNING to the Postgres log and sends nothing.
+
   Security:
     - The anon INSERT policy is unchanged. No SELECT policy is added for anon.
     - The anon key used by the trigger is read from Vault (secret name notify_lead_anon_key). No key is stored here.
@@ -57,6 +59,11 @@ BEGIN
   FROM vault.decrypted_secrets
   WHERE name = 'notify_lead_anon_key';
 
+  IF anon_key IS NULL OR anon_key = '' THEN
+    RAISE WARNING 'notify_new_lead: Vault secret notify_lead_anon_key is missing. The lead is saved, but no notification was sent.';
+    RETURN NEW;
+  END IF;
+
   PERFORM net.http_post(
     url := 'https://huzszxyawtzaurrfqdff.supabase.co/functions/v1/notify-new-lead',
     body := jsonb_build_object(
@@ -71,7 +78,7 @@ BEGIN
     ),
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
-      'Authorization', 'Bearer ' || coalesce(anon_key, '')
+      'Authorization', 'Bearer ' || anon_key
     )
   );
 

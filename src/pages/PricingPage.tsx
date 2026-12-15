@@ -80,7 +80,7 @@ export function PricingPage() {
           <div>
             <h2>Tilvalg og rådgivning</h2>
             <table><tbody>
-              <tr><td><strong>e-conomic-bruger</strong><br /><span className="small muted">Kun hvis du ikke har et regnskabsprogram. Vi opretter brugeren, så du ikke selv skal købe den.</span></td><td className="pr">+{kr(ECONOMIC_ADDON_PRICE)}/md.</td></tr>
+              <tr><td><strong><span className="nw">e-conomic</span>-bruger</strong><br /><span className="small muted">Kun hvis du ikke har et regnskabsprogram. Vi opretter brugeren, så du ikke selv skal købe den.</span></td><td className="pr">+{kr(ECONOMIC_ADDON_PRICE)}/md.</td></tr>
               <tr><td><strong>Rådgivning</strong><br /><span className="small muted">Du booker selv en tid online. Faktureres efterfølgende.</span></td><td className="pr">{kr(ADVISORY_HOURLY)}/time</td></tr>
             </tbody></table>
             <p className="small muted" style={{ marginTop: 8 }}>Alle priser er {EX_MOMS}.</p>

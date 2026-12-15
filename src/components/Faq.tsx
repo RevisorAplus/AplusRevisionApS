@@ -1,3 +1,4 @@
+import { Nb } from './Nb';
 import {
   ADVISORY_HOURLY, ANNUAL_ONLY, ECONOMIC_ADDON_PRICE, EX_MOMS, EXTRA_EMPLOYEE_PRICE, INCLUDED_EMPLOYEES, NBSP, kr,
 } from '../lib/pricing';
@@ -14,7 +15,7 @@ const ITEMS: Array<[string, string]> = [
   ['Hvordan opsiger jeg aftalen?', 'Ingen binding: Du kan opsige til udgangen af måneden. Når vi har lavet dit årsregnskab, er der 6 måneders binding fra den dag, medmindre du allerede har været kunde i over 6 måneder.'],
   ['Hvilke regnskabsprogrammer arbejder I i?', 'Vi arbejder i Dinero, Billy og e-conomic.'],
   ['Hvad hvis jeg ikke har et regnskabsprogram?', `Vælg «Jeg har intet regnskabsprogram» under tilmeldingen. Så opretter vi en e-conomic-bruger til dig for ${kr(ECONOMIC_ADDON_PRICE)}/md. ${EX_MOMS}, så du ikke selv skal købe den.`],
-  ['Kan jeg bestille årsregnskab alene?', `Ja. Fast pris ${EX_MOMS}: enkeltmandsvirksomhed ${kr(A.enkeltmand.price)}, ApS ${kr(A.aps.price)} og holdingselskab ${kr(A.holding.price)}. Du bestiller selv online og får en faktura efterfølgende.`],
+  ['Kan jeg bestille årsregnskab alene?', `Ja. Fast pris ${EX_MOMS}: enkeltmandsvirksomhed ${kr(A.enkeltmand.price)}, ApS ${kr(A.aps.price)} og holdingselskab ${kr(A.holding.price)} Du bestiller selv online og får en faktura efterfølgende.`],
   ['Hvordan bestiller jeg rådgivning?', `Du booker selv en tid online. Rådgivning koster ${kr(ADVISORY_HOURLY)} pr.${NBSP}time ${EX_MOMS} og faktureres efterfølgende.`],
   ['Kan I overtage fra min nuværende revisor?', 'Ja, vi kan overtage din bogføring og dit regnskab fra din nuværende samarbejdspartner.'],
   ['Tilbyder I revision?', 'Nej, vi er ikke et godkendt revisionsselskab og tilbyder ikke lovpligtig revision eller revisionserklæringer. Vi tilbyder bogførings- og regnskabsydelser.'],
@@ -26,7 +27,7 @@ export function Faq() {
       {ITEMS.map(([q, a]) => (
         <div key={q}>
           <dt className="q">{q}</dt>
-          <dd style={{ margin: 0 }}>{a}</dd>
+          <dd style={{ margin: 0 }}><Nb>{a}</Nb></dd>
         </div>
       ))}
     </dl>

@@ -64,7 +64,7 @@ const da: Record<string, SeoSide> = {
   "/priser": {
     title: `Priser: fra ${FROM} om måneden | A+ Revision`,
     description:
-      `Fast månedspris efter antal bilag, fra ${FROM} ${EX_MOMS}. Årsregnskab alene fra ${kr(annualFromPrice())}. Rådgivning ${kr(ADVISORY_HOURLY)} pr. time.`,
+      `Fast månedspris efter antal bilag, fra ${FROM} ${EX_MOMS}. Årsregnskab alene fra ${kr(annualFromPrice())} Rådgivning ${kr(ADVISORY_HOURLY)} pr. time.`,
     robots: "index,follow",
   },
   "/skat-frister": {

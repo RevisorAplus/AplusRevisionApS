@@ -1,3 +1,4 @@
+import { Nb } from './Nb';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -7,7 +8,7 @@ export function PageHead({ title, lead, img, alt }: { title: string; lead: strin
       <div className="wrap">
         <div>
           <h1>{title}</h1>
-          <p className="lead">{lead}</p>
+          <p className="lead"><Nb>{lead}</Nb></p>
         </div>
         {img && <img src={img} alt={alt ?? ''} />}
       </div>

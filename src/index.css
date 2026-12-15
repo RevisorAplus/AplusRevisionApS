@@ -327,3 +327,11 @@ button.lnk{background:none;border:0;padding:0;color:#1d3672;text-decoration:unde
 }
 .nav a{min-width:44px;justify-content:center}
 .btns a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px 0 0}
+.nw{white-space:nowrap}
+.flowfoot{display:flex;flex-wrap:wrap;align-items:center;column-gap:20px;padding-bottom:30px}
+.flowfoot a,.pc-foot a:not(.btn){display:inline-flex;align-items:center;min-height:44px}
+.su p a,.su label a,.su .callout a,.su .errbox a{padding:13px 0}
+.co-h button.lnk{min-width:44px;min-height:44px;justify-content:flex-end}
+.inl{display:inline-flex;align-items:center;min-height:44px;margin-right:18px;gap:8px}
+.opt{min-height:44px}
+.pc-lead{max-width:72ch}
