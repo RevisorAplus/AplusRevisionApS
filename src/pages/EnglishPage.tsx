@@ -9,8 +9,8 @@ export function EnglishPage() {
       <div className="wrap narrow">
         <h1>A+ Revision ApS</h1>
         <p className="lead muted">
-          A+ Revision is a small accounting firm on Lyngbyvej in Copenhagen. We do bookkeeping, VAT, payroll and
-          annual accounts for a fixed monthly price. We do not offer statutory audit.
+          Professional bookkeeping and annual accounts for small and medium-sized businesses. A fixed price based on
+          your number of vouchers, from {dkk(fromPrice())} per month excl. VAT.
         </p>
         <p>
           The price depends on the number of documents (bilag) per month and starts at {dkk(fromPrice())} excl. VAT.
