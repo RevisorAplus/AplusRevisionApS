@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useOrphanGuard } from '../useOrphanGuard';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useLanguage } from '../useLanguage';
 import { Seo } from './Seo';
@@ -102,6 +103,7 @@ function TestBanner() {
 }
 
 export function Layout() {
+  useOrphanGuard();
   const { language } = useLanguage();
   return (
     <>
@@ -120,6 +122,7 @@ const FLOW_LABELS: Record<string, string> = {
 };
 
 export function FlowLayout() {
+  useOrphanGuard();
   const { pathname } = useLocation();
   const label = FLOW_LABELS[pathname.replace(/\/$/, '')] ?? 'Tilmelding';
   return (
