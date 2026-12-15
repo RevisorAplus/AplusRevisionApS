@@ -1,134 +1,45 @@
 import { Link } from 'react-router-dom';
-import { Eye, Shield, Users, Laptop, ArrowRight, Check, Building2, Handshake } from 'lucide-react';
-import { useLanguage } from '../i18n/LanguageContext';
+import { PageHead } from '../components/Ui';
 
 export function AboutPage() {
-  const { t } = useLanguage();
-
-  const values = [
-    {
-      icon: Eye,
-      title: t.about.values.clarity.title,
-      description: t.about.values.clarity.description,
-    },
-    {
-      icon: Shield,
-      title: t.about.values.reliability.title,
-      description: t.about.values.reliability.description,
-    },
-    {
-      icon: Users,
-      title: t.about.values.accessibility.title,
-      description: t.about.values.accessibility.description,
-    },
-    {
-      icon: Laptop,
-      title: t.about.values.digital.title,
-      description: t.about.values.digital.description,
-    },
-  ];
-
   return (
     <>
-      <section className="bg-gradient-to-br from-gray-50 via-white to-primary-50/30 pt-16 pb-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <h1 className="text-4xl font-bold text-gray-900 mb-6">{t.about.title}</h1>
-            <p className="text-xl text-gray-600 leading-relaxed">{t.about.intro}</p>
+      <PageHead title="Om A+ Revision" lead="A+ Revision ApS er et lille regnskabsfirma på Lyngbyvej i København. Vi hjælper små virksomheder med bogføring, løn og årsregnskab til en fast månedspris. Du har én fast kontaktperson og kender prisen, før du tilmelder dig." />
+      <section className="sec">
+        <div className="wrap two">
+          <div>
+            <h2>Hvem vi er</h2>
+            <p>Vi er erfarne regnskabsfolk. Vi bogfører, kører løn, laver årsregnskabet og håndterer din moms.</p>
+            <h2 style={{ marginTop: 34 }}>Sådan arbejder vi</h2>
+            <ul className="tick">
+              <li>Én fast kontaktperson, der kender din virksomhed</li>
+              <li>Vi arbejder i Dinero, Billy og e-conomic, så du kan se tallene i det system, du kender</li>
+              <li>Vi skriver, når der er noget, du skal vide</li>
+              <li>Fast månedspris efter antal bilag</li>
+            </ul>
+          </div>
+          <div>
+            <h2>Det kan du forvente</h2>
+            <ul className="tick">
+              <li>Bogføring, moms, løn og årsregnskab til den faste månedspris</li>
+              <li>Du betaler ikke på forhånd</li>
+              <li>Du ser prisen, før du tilmelder dig</li>
+              <li>Du hører fra os hver måned</li>
+              <li>Rådgivning: 495 kr. pr. time ekskl. moms</li>
+              <li>Vi overtager fra din nuværende bogholder</li>
+            </ul>
+            <p style={{ marginTop: 22 }}><Link className="btn" to="/tilmelding">Bliv kunde</Link></p>
           </div>
         </div>
       </section>
-
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <div className="inline-flex items-center gap-2 bg-primary-50 text-primary-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
-                <Building2 className="w-4 h-4" />
-                {t.about.mission.title}
-              </div>
-              <p className="text-lg text-gray-600 leading-relaxed">
-                {t.about.mission.description}
-              </p>
-            </div>
-            <div className="bg-gradient-to-br from-primary-600 to-primary-700 rounded-2xl p-8 text-white">
-              <div className="inline-flex items-center gap-2 bg-white/20 px-4 py-2 rounded-full text-sm font-medium mb-6">
-                <Handshake className="w-4 h-4" />
-                {t.about.howWeWork.title}
-              </div>
-              <p className="text-primary-100 mb-6">{t.about.howWeWork.description}</p>
-              <ul className="space-y-3">
-                {t.about.howWeWork.points.map((point, index) => (
-                  <li key={index} className="flex items-start gap-3">
-                    <div className="w-5 h-5 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <Check className="w-3 h-3 text-white" />
-                    </div>
-                    <span className="text-white">{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+      <section className="sec alt">
+        <div className="wrap">
+          <h2>Det er vigtigt for os</h2>
+          <div className="steps" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))' }}>
+            <div className="s"><h3>Klarhed</h3><p>Vi skriver tydeligt og undgår fagsprog. Du skal altid vide, hvad der sker med din økonomi.</p></div>
+            <div className="s"><h3>Pålidelighed</h3><p>Du kan regne med os. Vi overholder deadlines og leverer det, vi lover.</p></div>
+            <div className="s"><h3>Tilgængelighed</h3><p>Vi er nemme at få fat i. Du har én fast kontaktperson, der kender dig og din virksomhed.</p></div>
           </div>
-        </div>
-      </section>
-
-      <section className="py-20 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-gray-900 text-center mb-4">{t.about.values.title}</h2>
-          <p className="text-gray-600 text-center mb-12 max-w-2xl mx-auto">
-            {t.about.mission.description.split('.')[0]}.
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {values.map((value, index) => {
-              const Icon = value.icon;
-              return (
-                <div key={index} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                  <div className="w-14 h-14 bg-primary-50 rounded-xl flex items-center justify-center mb-4">
-                    <Icon className="w-7 h-7 text-primary-600" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">{value.title}</h3>
-                  <p className="text-gray-600 text-sm leading-relaxed">{value.description}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mx-auto text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">{t.about.expectations.title}</h2>
-            <p className="text-gray-600 text-lg">{t.about.expectations.description}</p>
-          </div>
-          <div className="max-w-2xl mx-auto">
-            <div className="bg-gray-50 rounded-2xl p-8">
-              <ul className="space-y-4">
-                {t.about.expectations.points.map((point, index) => (
-                  <li key={index} className="flex items-start gap-4">
-                    <div className="w-6 h-6 bg-primary-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <Check className="w-4 h-4 text-white" />
-                    </div>
-                    <span className="text-gray-700">{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 bg-primary-600">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-white mb-4">{t.hero.headline}</h2>
-          <p className="text-primary-100 mb-8">{t.hero.subheadline}</p>
-          <Link
-            to="/contact"
-            className="inline-flex items-center gap-2 bg-white text-primary-600 px-8 py-4 rounded-xl font-semibold hover:bg-primary-50 transition-colors"
-          >
-            {t.hero.primaryCta}
-            <ArrowRight className="w-5 h-5" />
-          </Link>
         </div>
       </section>
     </>

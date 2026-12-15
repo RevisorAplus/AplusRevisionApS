@@ -1,17 +1,121 @@
-import { Outlet } from 'react-router-dom';
-import { Header } from './Header';
-import { Footer } from './Footer';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useLanguage } from '../LanguageContext';
 import { Seo } from './Seo';
+import { EnglishPage } from '../pages/EnglishPage';
+
+const NAV = [
+  ['/', 'Forside'],
+  ['/ydelser', 'Ydelser'],
+  ['/priser', 'Priser'],
+  ['/skat-frister', 'SKAT Frister'],
+  ['/om-os', 'Om os'],
+  ['/kontakt', 'Kontakt'],
+] as const;
+
+export const ADDRESS = 'Lyngbyvej 83A, 2100 København Ø';
+
+function Header() {
+  const { language, setLanguage } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+  return (
+    <header className="hd">
+      <div className="wrap">
+        <Link to="/">
+          <img className="logo" src="/img/logo.png" alt="A+ Revision" />
+        </Link>
+        <nav className={`nav${open ? ' open' : ''}`} aria-label="Hovedmenu">
+          {NAV.map(([to, label]) => (
+            <NavLink key={to} to={to} end className={({ isActive }) => (isActive ? 'on' : '')}>
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="right">
+          <span className="lang">
+            <button className={language === 'da' ? 'on' : ''} onClick={() => setLanguage('da')} aria-label="Dansk">DA</button>
+            {' | '}
+            <button className={language === 'en' ? 'on' : ''} onClick={() => setLanguage('en')} aria-label="English">EN</button>
+          </span>
+          <Link className="btn sm" to="/tilmelding">Bliv kunde</Link>
+          <button className="burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)} />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="ft">
+      <div className="wrap">
+        <div>
+          <img className="fl" src="/img/logo.png" alt="A+ Revision" />
+          <p>A+ Revision ApS</p>
+          <p>{ADDRESS}</p>
+          <p>CVR 46292170</p>
+        </div>
+        <div>
+          <h4>Ydelser</h4>
+          <Link to="/bogforing">Løbende bogføring</Link>
+          <Link to="/aarsregnskab">Årsregnskab</Link>
+          <Link to="/moms">Moms</Link>
+          <Link to="/loen">Løn</Link>
+          <Link to="/raadgivning">Rådgivning</Link>
+        </div>
+        <div>
+          <h4>Virksomhed</h4>
+          <Link to="/om-os">Om os</Link>
+          <Link to="/priser">Priser</Link>
+          <Link to="/skat-frister">SKAT Frister</Link>
+          <Link to="/kontakt">Kontakt</Link>
+          <Link to="/vilkaar-og-betingelser">Vilkår og betingelser</Link>
+          <Link to="/databehandleraftale">Databehandleraftale</Link>
+        </div>
+        <div>
+          <h4>Kontakt</h4>
+          <p>+45 50 29 51 59</p>
+          <p>revisor@aplusrevision.dk</p>
+          <p>Man-Fre 9:00-16:00</p>
+        </div>
+        <div className="bot">© 2026 A+ Revision ApS. Alle rettigheder forbeholdes.</div>
+      </div>
+    </footer>
+  );
+}
 
 export function Layout() {
+  const { language } = useLanguage();
   return (
-    <div className="min-h-screen flex flex-col">
+    <>
       <Seo />
       <Header />
-      <main className="flex-1 pt-16 lg:pt-20">
-        <Outlet />
-      </main>
+      <main>{language === 'en' ? <EnglishPage /> : <Outlet />}</main>
       <Footer />
-    </div>
+    </>
+  );
+}
+
+export function FlowLayout() {
+  return (
+    <>
+      <Seo />
+      <header className="hd">
+        <div className="wrap">
+          <Link to="/">
+            <img className="logo" src="/img/logo.png" alt="A+ Revision" />
+          </Link>
+          <div className="right"><span>Tilmelding</span></div>
+        </div>
+      </header>
+      <main><Outlet /></main>
+      <div className="wrap small muted" style={{ paddingBottom: 30 }}>
+        A+ Revision ApS, telefon +45 50 29 51 59, revisor@aplusrevision.dk
+      </div>
+    </>
   );
 }

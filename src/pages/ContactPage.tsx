@@ -1,99 +1,97 @@
-import { Phone, Mail, Clock, CheckCircle2 } from 'lucide-react';
-import { useLanguage } from '../i18n/LanguageContext';
-import { ContactForm } from '../components/ContactForm';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ADDRESS } from '../components/Layout';
+import { ErrorSummary, Field, PageHead } from '../components/Ui';
+import { submitLead } from '../lib/submit';
+import { checkEmail, checkPhone, clean, required, type Errors } from '../lib/validate';
+
+function ContactForm() {
+  const [v, setV] = useState({ name: '', email: '', phone: '', message: '' });
+  const [errors, setErrors] = useState<Errors>({});
+  const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle');
+  const [failure, setFailure] = useState('');
+  const set = (k: keyof typeof v) => (val: string) => setV({ ...v, [k]: val });
+
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const errs = clean({
+      name: required(v.name, 'Skriv dit navn.'),
+      email: checkEmail(v.email),
+      phone: checkPhone(v.phone, false),
+      message: required(v.message, 'Skriv en besked.'),
+    });
+    setErrors(errs);
+    setFailure('');
+    if (Object.keys(errs).length) return;
+    setStatus('sending');
+    try {
+      await submitLead({
+        source: 'contact_form',
+        name: v.name.trim(),
+        email: v.email.trim(),
+        phone: v.phone.trim(),
+        details: [['Besked', v.message.trim()]],
+      });
+      setStatus('done');
+    } catch (err) {
+      setFailure((err as Error).message);
+      setStatus('idle');
+    }
+  };
+
+  if (status === 'done') {
+    return (
+      <div className="callout" role="status">
+        Tak for din besked. Vi har modtaget den og vender tilbage på e-mail eller telefon.
+      </div>
+    );
+  }
+  return (
+    <form onSubmit={send} noValidate>
+      <ErrorSummary errors={errors} />
+      <Field id="c-name" label="Navn" required value={v.name} onChange={set('name')} error={errors.name} autoComplete="name" />
+      <Field id="c-email" label="E-mail" required type="email" value={v.email} onChange={set('email')} error={errors.email} autoComplete="email" />
+      <Field id="c-phone" label="Telefon" type="tel" value={v.phone} onChange={set('phone')} error={errors.phone} autoComplete="tel" />
+      <Field id="c-msg" label="Besked" required textarea value={v.message} onChange={set('message')} error={errors.message} />
+      {failure && <div className="errbox" role="alert">{failure}</div>}
+      <button className="btn" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sender...' : 'Send besked'}</button>
+    </form>
+  );
+}
 
 export function ContactPage() {
-  const { t, language } = useLanguage();
-
   return (
     <>
-      <section className="bg-gradient-to-br from-gray-50 via-white to-primary-50/30 pt-16 pb-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <h1 className="text-4xl font-bold text-gray-900 mb-4">{t.contact.title}</h1>
-            <p className="text-xl text-gray-600">{t.contact.subtitle}</p>
+      <PageHead title="Kontakt" lead="Du tilmelder dig selv online. Her finder du vores kontaktoplysninger." img="/img/mode-ved-bord.jpg" alt="To personer sidder ved et bord udendørs og taler sammen over en kop kaffe." />
+      <section className="sec">
+        <div className="wrap two">
+          <div>
+            <h2>Kontaktoplysninger</h2>
+            <table><tbody>
+              <tr><td className="muted">Adresse</td><td>A+ Revision ApS, {ADDRESS}</td></tr>
+              <tr><td className="muted">Telefon</td><td>+45 50 29 51 59</td></tr>
+              <tr><td className="muted">E-mail</td><td>revisor@aplusrevision.dk</td></tr>
+              <tr><td className="muted">Åbningstider</td><td>Man-Fre 9:00-16:00</td></tr>
+            </tbody></table>
+            <h3 style={{ marginTop: 30 }}>Når du bliver kunde</h3>
+            <ul className="plain">
+              <li>Du betaler en fast månedspris efter antal bilag.</li>
+              <li>Du betaler ikke på forhånd. Fakturaen kommer bagefter.</li>
+              <li>Du får én fast kontaktperson.</li>
+            </ul>
+            <div className="box" style={{ marginTop: 28, background: '#f5f4f0' }}>
+              <h2 style={{ fontSize: 22 }}>Ny kunde – se din pris og tilmeld dig online</h2>
+              <p>Vælg antal bilag, se din faste månedspris og tilmeld dig.</p>
+              <Link className="btn" to="/tilmelding">Bliv kunde</Link>
+            </div>
+          </div>
+          <div>
+            <h2>Eksisterende kunder og andre henvendelser</h2>
+            <p className="muted">Send os en besked, så vender vi tilbage.</p>
+            <ContactForm />
           </div>
         </div>
       </section>
-
-      <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-8">
-                {language === 'da' ? 'Kontaktoplysninger' : 'Contact information'}
-              </h2>
-              <div className="space-y-6 mb-10">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Phone className="w-6 h-6 text-primary-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-500 mb-1">{t.contact.info.phone}</p>
-                    <a href="tel:+4550295159" className="text-lg font-semibold text-gray-900">+45 50 29 51 59</a>
-                  </div>
-                </div>
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Mail className="w-6 h-6 text-primary-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-500 mb-1">{t.contact.info.email}</p>
-                    <a href="mailto:revisor@aplusrevision.dk" className="text-lg font-semibold text-gray-900">revisor@aplusrevision.dk</a>
-                  </div>
-                </div>
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Clock className="w-6 h-6 text-primary-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-500 mb-1">{t.contact.info.hours}</p>
-                    <p className="text-lg font-semibold text-gray-900">{t.contact.info.hoursValue}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-primary-50 rounded-2xl p-6">
-                <div className="flex items-center gap-3 mb-4">
-                  <CheckCircle2 className="w-6 h-6 text-primary-600" />
-                  <span className="font-semibold text-primary-900">
-                    {language === 'da' ? 'Det kan du forvente' : 'What you can expect'}
-                  </span>
-                </div>
-                <ul className="space-y-3">
-                  <li className="flex items-center gap-2 text-primary-800">
-                    <span className="w-1.5 h-1.5 bg-primary-600 rounded-full" />
-                    {language === 'da' ? 'Svar inden 24 timer' : 'Response within 24 hours'}
-                  </li>
-                  <li className="flex items-center gap-2 text-primary-800">
-                    <span className="w-1.5 h-1.5 bg-primary-600 rounded-full" />
-                    {language === 'da' ? 'Gratis og uforpligtende intromøde' : 'Free and non-binding intro meeting'}
-                  </li>
-                  <li className="flex items-center gap-2 text-primary-800">
-                    <span className="w-1.5 h-1.5 bg-primary-600 rounded-full" />
-                    {language === 'da' ? 'Klart tilbud uden skjulte omkostninger' : 'Clear offer with no hidden costs'}
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <div>
-              <div className="bg-gray-50 rounded-2xl p-8">
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                  {language === 'da' ? 'Send os en besked' : 'Send us a message'}
-                </h2>
-                <p className="text-gray-600 mb-8">
-                  {language === 'da'
-                    ? 'Udfyld formularen, og vi kontakter dig hurtigst muligt.'
-                    : 'Fill out the form and we will contact you as soon as possible.'}
-                </p>
-                <ContactForm source="contact_page" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
     </>
   );
 }
