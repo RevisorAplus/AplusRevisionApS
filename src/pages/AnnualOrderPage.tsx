@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ErrorSummary, Field, FlowShell, Honeypot, Nav, Steps } from '../components/Ui';
 import { ANNUAL_ONLY, kr, vatOn, type CompanyType } from '../lib/pricing';
 import { submitLead } from '../lib/submit';
-import { checkCvr, checkEmail, checkPhone, checkPostcode, clean, required, type Errors } from '../lib/validate';
+import { checkCvr, checkEmail, checkFiscal, checkPhone, checkPostcode, clean, required, type Errors } from '../lib/validate';
 
 const STEPS = ['Selskabstype', 'Virksomhed', 'Oversigt', 'Bekræftelse'];
 
@@ -45,7 +45,7 @@ export function AnnualOrderPage() {
       contact: required(v.contact, 'Skriv navnet på kontaktpersonen.'),
       phone: checkPhone(v.phone, true),
       email: checkEmail(v.email),
-      fiscal: required(v.fiscal, 'Skriv, hvilket regnskabsår årsregnskabet gælder.'),
+      fiscal: checkFiscal(v.fiscal),
       existing: v.existing ? '' : 'Vælg Ja eller Nej.',
     });
     setErrors(errs);
@@ -144,7 +144,7 @@ export function AnnualOrderPage() {
           </div>
           <Field id="email" label="E-mail" type="email" value={v.email} onChange={set('email')} error={errors.email} autoComplete="email" />
           <h3 style={{ margin: '22px 0 10px' }}>Årsregnskab</h3>
-          <Field id="fiscal" label="Regnskabsår" required value={v.fiscal} onChange={set('fiscal')} error={errors.fiscal} hint="For eksempel 2025, eller 01-07-2025 til 30-06-2026." />
+          <Field id="fiscal" label="Regnskabsår" required value={v.fiscal} onChange={set('fiscal')} error={errors.fiscal} hint="Skriv et årstal, for eksempel 2025, eller en periode, for eksempel 01-07-2025 – 30-06-2026." />
           <fieldset className="fs" aria-describedby={errors.existing ? 'existing-err' : undefined}>
             <legend>Eksisterende kunde *</legend>
             {['Ja', 'Nej'].map((o) => (

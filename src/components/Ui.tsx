@@ -96,8 +96,8 @@ export function Nav({ onBack, backTo, nextLabel, disabled }: {
 export function Honeypot({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <div className="hp" aria-hidden="true">
-      <label htmlFor="website">Lad dette felt stå tomt</label>
-      <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" value={value} onChange={(e) => onChange(e.target.value)} />
+      <label htmlFor="hp_field_x7">Lad dette felt stå tomt</label>
+      <input id="hp_field_x7" name="hp_field_x7" type="text" tabIndex={-1} autoComplete="off" value={value} onChange={(e) => onChange(e.target.value)} />
     </div>
   );
 }

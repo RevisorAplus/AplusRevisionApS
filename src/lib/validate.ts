@@ -36,3 +36,11 @@ export function checkEmployees(value: string) {
 export function clean(errors: Errors): Errors {
   return Object.fromEntries(Object.entries(errors).filter(([, v]) => v));
 }
+
+const DATE = '(0[1-9]|[12]\\d|3[01])-(0[1-9]|1[0-2])-\\d{4}';
+const FISCAL = new RegExp(`^(\\d{4}|${DATE}\\s*[–-]\\s*${DATE})$`);
+
+export function checkFiscal(value: string) {
+  if (!value.trim()) return 'Skriv regnskabsåret, for eksempel 2025 eller 01-07-2025 – 30-06-2026.';
+  return FISCAL.test(value.trim()) ? '' : 'Skriv et årstal med 4 cifre (2025) eller en periode som 01-07-2025 – 30-06-2026.';
+}

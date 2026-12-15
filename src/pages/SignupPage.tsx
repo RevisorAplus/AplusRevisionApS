@@ -89,7 +89,7 @@ export function SignupPage() {
   };
 
   const confirm = async () => {
-    if (!d.slot) return setErrors({ slot: 'Vælg en tid til opstartsmødet.' });
+    if (!d.slot) return setErrors({ slot: 'Vælg en ønsket tid til opstartsmødet.' });
     setErrors({});
     setSending(true);
     setFailure('');
@@ -167,7 +167,7 @@ export function SignupPage() {
           {economic && (<><div className="k">Tilvalg</div><div>e-conomic-bruger, +{ECONOMIC_ADDON_PRICE} kr./md. ekskl. moms</div></>)}
           <div className="k">Pris pr. måned</div><div>{kr(q.total)} ekskl. moms, {kr(q.totalInclVat, 2)} inkl. moms</div>
           <div className="k">Fakturering</div><div>Den 1. i måneden for den forrige måned, 8 dages betalingsfrist</div>
-          <div className="k">Ønsket tid</div><div>Ønsket tid: {chosenDay && wishText(chosenDay, chosenTime)} – vi bekræfter tiden på mail</div>
+          <div className="k">Ønsket tid</div><div>{chosenDay && wishText(chosenDay, chosenTime)} – vi bekræfter tiden på mail</div>
         </div>
         <h3 style={{ margin: '28px 0 8px' }}>Næste skridt</h3>
         <ol style={{ margin: 0, paddingLeft: 22 }}>
