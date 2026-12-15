@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { useLanguage } from '../LanguageContext';
+import { useLanguage } from '../useLanguage';
 import { Seo } from './Seo';
 import { EnglishPage } from '../pages/EnglishPage';
 
@@ -34,6 +34,14 @@ function Header() {
               {label}
             </NavLink>
           ))}
+          <div className="menu-extra">
+            <Link className="btn" to="/tilmelding">Bliv kunde</Link>
+            <span className="lang">
+              <button className={language === 'da' ? 'on' : ''} onClick={() => setLanguage('da')} aria-label="Dansk">DA</button>
+              {' | '}
+              <button className={language === 'en' ? 'on' : ''} onClick={() => setLanguage('en')} aria-label="English">EN</button>
+            </span>
+          </div>
         </nav>
         <div className="right">
           <span className="lang">
@@ -78,8 +86,8 @@ function Footer() {
         </div>
         <div>
           <h4>Kontakt</h4>
-          <p>+45 50 29 51 59</p>
-          <p>revisor@aplusrevision.dk</p>
+          <a href="tel:+4550295159">+45 50 29 51 59</a>
+          <a href="mailto:revisor@aplusrevision.dk">revisor@aplusrevision.dk</a>
           <p>Man-Fre 9:00-16:00</p>
         </div>
         <div className="bot">© 2026 A+ Revision ApS. Alle rettigheder forbeholdes.</div>
@@ -100,7 +108,15 @@ export function Layout() {
   );
 }
 
+const FLOW_LABELS: Record<string, string> = {
+  '/tilmelding': 'Tilmelding',
+  '/aarsregnskab/bestil': 'Bestil årsregnskab',
+  '/raadgivning/book': 'Book rådgivning',
+};
+
 export function FlowLayout() {
+  const { pathname } = useLocation();
+  const label = FLOW_LABELS[pathname.replace(/\/$/, '')] ?? 'Tilmelding';
   return (
     <>
       <Seo />
@@ -109,12 +125,12 @@ export function FlowLayout() {
           <Link to="/">
             <img className="logo" src="/img/logo.png" alt="A+ Revision" />
           </Link>
-          <div className="right"><span>Tilmelding</span></div>
+          <div className="right"><span>{label}</span></div>
         </div>
       </header>
       <main><Outlet /></main>
       <div className="wrap small muted" style={{ paddingBottom: 30 }}>
-        A+ Revision ApS, telefon +45 50 29 51 59, revisor@aplusrevision.dk
+        A+ Revision ApS, telefon <a href="tel:+4550295159">+45 50 29 51 59</a>, <a href="mailto:revisor@aplusrevision.dk">revisor@aplusrevision.dk</a>
       </div>
     </>
   );

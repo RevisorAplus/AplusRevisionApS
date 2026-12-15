@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ErrorSummary, Field, FlowShell, Nav, SlotPicker, Steps, Summary } from '../components/Ui';
-import { icsFor, upcomingDays, slotText } from '../lib/dates';
+import { ErrorSummary, Field, FlowShell, Honeypot, Nav, SlotPicker, Steps, Summary } from '../components/Ui';
+import { icsFor, upcomingDays, wishText } from '../lib/dates';
 import {
   ECONOMIC_ADDON_PRICE, EXTRA_EMPLOYEE_PRICE, INCLUDED_EMPLOYEES, NO_PROGRAM, OVER_LIMIT, PROGRAMS, TIERS,
   extraEmployees, kr, quote, tierLabel,
@@ -11,7 +11,7 @@ import {
   checkCvr, checkEmail, checkEmployees, checkPhone, checkPostcode, clean, required, type Errors,
 } from '../lib/validate';
 
-const STEPS = ['Pakke', 'Virksomhed', 'Regnskabsprogram', 'Vilkår', 'Opstartsmøde'];
+const STEPS = ['Pakke', 'Virksomhed', 'Regnskabsprogram', 'Vilkår', 'Opstartsmøde', 'Velkommen'];
 
 interface Data {
   tier: string;
@@ -20,6 +20,7 @@ interface Data {
   program: string; economic: boolean;
   accepted: boolean;
   slot: string;
+  trap: string;
 }
 
 export function SignupPage() {
@@ -28,17 +29,29 @@ export function SignupPage() {
   const [step, setStep] = useState(0);
   const [d, setD] = useState<Data>({
     tier: initial, cvr: '', company: '', form: '', address: '', zip: '', city: '', contact: '', phone: '', email: '',
-    employees: '', program: '', economic: false, accepted: false, slot: '',
+    employees: '', program: '', economic: false, accepted: false, slot: '', trap: '',
   });
   const [errors, setErrors] = useState<Errors>({});
   const [failure, setFailure] = useState('');
   const [sending, setSending] = useState(false);
   const days = useMemo(() => upcomingDays(), []);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const first = useRef(true);
+  const [done, setDone] = useState(false);
   useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
     window.scrollTo(0, 0);
-  }, [step]);
+    heading.current?.focus();
+  }, [step, done]);
 
-  const set = <K extends keyof Data>(k: K) => (v: Data[K]) => setD((p) => ({ ...p, [k]: v }));
+  const clearErr = (k: string) => setErrors((e) => Object.fromEntries(Object.entries(e).filter(([key]) => key !== k)));
+  const set = <K extends keyof Data>(k: K) => (v: Data[K]) => {
+    clearErr(k);
+    setD((p) => ({ ...p, [k]: v }));
+  };
   const over = d.tier === OVER_LIMIT;
   const emp = /^\d{1,3}$/.test(d.employees.trim()) ? Number(d.employees) : 0;
   const economic = d.program === NO_PROGRAM && d.economic;
@@ -75,7 +88,6 @@ export function SignupPage() {
     if (step === 3) return go(4, clean({ accepted: d.accepted ? '' : 'Du skal acceptere vilkårene for at fortsætte.' }));
   };
 
-  const [done, setDone] = useState(false);
   const confirm = async () => {
     if (!d.slot) return setErrors({ slot: 'Vælg en tid til opstartsmødet.' });
     setErrors({});
@@ -86,6 +98,7 @@ export function SignupPage() {
     try {
       await submitLead({
         source: 'signup',
+        trap: d.trap,
         name: d.contact.trim(),
         email: d.email.trim(),
         phone: d.phone.trim(),
@@ -102,7 +115,7 @@ export function SignupPage() {
           ['Pris pr. måned ekskl. moms', kr(q.total, 2)],
           ['Pris pr. måned inkl. moms', kr(q.totalInclVat, 2)],
           ['Vilkår accepteret', 'Ja'],
-          ['Ønsket opstartsmøde', slotText(day, time)],
+          ['Ønsket tid til opstartsmøde', `${wishText(day, time)} (afventer bekræftelse)`],
         ],
       });
       setDone(true);
@@ -114,12 +127,19 @@ export function SignupPage() {
     }
   };
 
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (step === 0 && over) return;
+    if (step === 4) void confirm();
+    else next();
+  };
+
   const chosenDay = d.slot ? days.find((x) => x.iso === d.slot.split(' ')[0]) : undefined;
   const chosenTime = d.slot.split(' ')[1];
 
   const downloadIcs = () => {
     if (!chosenDay) return;
-    const blob = new Blob([icsFor(chosenDay, chosenTime, 'Opstartsmøde med A+ Revision')], { type: 'text/calendar' });
+    const blob = new Blob([icsFor(chosenDay, chosenTime, 'Foreslået opstartsmøde – afventer bekræftelse')], { type: 'text/calendar' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'opstartsmoede.ics';
@@ -128,7 +148,7 @@ export function SignupPage() {
 
   const aside = (
     <>
-      <Steps steps={STEPS} current={done ? 5 : step} />
+      <Steps steps={STEPS} current={done ? 6 : step} />
       {!over && <Summary rows={rows} total={q.total} />}
     </>
   );
@@ -136,8 +156,8 @@ export function SignupPage() {
   if (done) {
     return (
       <FlowShell aside={aside}>
-        <h2>Velkommen som kunde</h2>
-        <p className="muted">{d.company} er nu tilmeldt bogføring for {tierLabel(Number(d.tier)).toLowerCase()} pr. måned. Vi har modtaget din tilmelding og vender tilbage på {d.email} for at bekræfte tiden til opstartsmødet.</p>
+        <h1 ref={heading} tabIndex={-1}>Velkommen som kunde</h1>
+        <p className="muted">{d.company} er nu tilmeldt bogføring for {tierLabel(Number(d.tier)).toLowerCase()} pr. måned. Vi har modtaget din tilmelding og bekræfter tiden til opstartsmødet på {d.email}.</p>
         <div className="dl">
           <div className="k">Virksomhed</div><div>{d.company}, CVR {d.cvr.replace(/\s/g, '')}</div>
           <div className="k">Antal bilag</div><div>{tierLabel(Number(d.tier))} pr. måned</div>
@@ -147,7 +167,7 @@ export function SignupPage() {
           {economic && (<><div className="k">Tilvalg</div><div>e-conomic-bruger, +{ECONOMIC_ADDON_PRICE} kr./md. ekskl. moms</div></>)}
           <div className="k">Pris pr. måned</div><div>{kr(q.total)} ekskl. moms, {kr(q.totalInclVat, 2)} inkl. moms</div>
           <div className="k">Fakturering</div><div>Den 1. i måneden for den forrige måned, 8 dages betalingsfrist</div>
-          <div className="k">Ønsket opstartsmøde</div><div>{chosenDay?.date} kl. {chosenTime} (videomøde)</div>
+          <div className="k">Ønsket tid</div><div>Ønsket tid: {chosenDay && wishText(chosenDay, chosenTime)} – vi bekræfter tiden på mail</div>
         </div>
         <h3 style={{ margin: '28px 0 8px' }}>Næste skridt</h3>
         <ol style={{ margin: 0, paddingLeft: 22 }}>
@@ -156,7 +176,7 @@ export function SignupPage() {
           <li><strong>Vi overtager bogføringen.</strong> Efter opstartsmødet bogfører vi løbende for dig.</li>
         </ol>
         <div className="row" style={{ marginTop: 24 }}>
-          <button type="button" className="btn line" onClick={downloadIcs}>Føj mødet til kalender</button>
+          <button type="button" className="btn line" onClick={downloadIcs}>Føj foreslået tid til kalender</button>
           <Link className="btn" to="/">Gå til forsiden</Link>
         </div>
       </FlowShell>
@@ -165,9 +185,11 @@ export function SignupPage() {
 
   return (
     <FlowShell aside={aside}>
+      <form onSubmit={onSubmit} noValidate>
+      <Honeypot value={d.trap} onChange={set('trap')} />
       {step === 0 && (
         <>
-          <h2>Pakke</h2>
+          <h1 ref={heading} tabIndex={-1}>Pakke</h1>
           <p className="muted">Vælg, hvor mange bilag du har om måneden.</p>
           <div className="f" style={{ maxWidth: 360 }}>
             <label htmlFor="tier">Antal bilag pr. måned</label>
@@ -184,14 +206,14 @@ export function SignupPage() {
           )}
           <div className="btns">
             <Link to="/priser">Tilbage</Link>
-            {over ? <Link className="btn" to="/kontakt">Kontakt os</Link> : <button type="button" className="btn" onClick={next}>Fortsæt</button>}
+            {over ? <Link className="btn" to="/kontakt">Kontakt os</Link> : <button type="submit" className="btn">Fortsæt</button>}
           </div>
         </>
       )}
 
       {step === 1 && (
         <>
-          <h2>Virksomhed</h2>
+          <h1 ref={heading} tabIndex={-1}>Virksomhed</h1>
           <p className="muted">Skriv oplysninger om din virksomhed og kontaktperson.</p>
           <ErrorSummary errors={errors} />
           <Field id="cvr" label="CVR-nummer" value={d.cvr} onChange={set('cvr')} error={errors.cvr} inputMode="numeric" max={12} hint="8 cifre." />
@@ -216,19 +238,19 @@ export function SignupPage() {
             Op til {INCLUDED_EMPLOYEES} ansatte er med i prisen.
             {extraEmployees(emp) > 0 && <> {extraEmployees(emp)} ekstra {extraEmployees(emp) === 1 ? 'ansat' : 'ansatte'} × {EXTRA_EMPLOYEE_PRICE} kr. pr. måned ekskl. moms = {kr(q.payroll)}/md.</>}
           </div>
-          <Nav onBack={() => go(0)} next={next} nextLabel="Fortsæt" />
+          <Nav onBack={() => go(0)} nextLabel="Fortsæt" />
         </>
       )}
 
       {step === 2 && (
         <>
-          <h2>Regnskabsprogram</h2>
+          <h1 ref={heading} tabIndex={-1}>Regnskabsprogram</h1>
           <p className="muted">Vælg det program, du bruger i dag. Vi arbejder direkte i dit system.</p>
           <ErrorSummary errors={errors} />
           <div role="radiogroup" aria-label="Regnskabsprogram">
             {PROGRAMS.map((p) => (
               <div key={p} className={`opt${d.program === p ? ' on' : ''}`}>
-                <input type="radio" name="program" id={`p-${p}`} checked={d.program === p} onChange={() => { setErrors({}); setD((s) => ({ ...s, program: p, economic: p === NO_PROGRAM ? s.economic : false })); }} />
+                <input type="radio" name="program" id={`p-${p}`} checked={d.program === p} onChange={() => { clearErr('program'); setD((s) => ({ ...s, program: p, economic: p === NO_PROGRAM ? s.economic : false })); }} />
                 <label htmlFor={`p-${p}`}>{p}</label>
               </div>
             ))}
@@ -245,13 +267,13 @@ export function SignupPage() {
             </div>
           )}
           {economic && <p className="small muted">Vi opretter din e-conomic-bruger og sender dig login, når du er tilmeldt.</p>}
-          <Nav onBack={() => go(1)} next={next} nextLabel="Fortsæt" />
+          <Nav onBack={() => go(1)} nextLabel="Fortsæt" />
         </>
       )}
 
       {step === 3 && (
         <>
-          <h2>Vilkår</h2>
+          <h1 ref={heading} tabIndex={-1}>Vilkår</h1>
           <p className="muted">Gennemgå din aftale, og accepter vilkårene.</p>
           <table><tbody>
             <tr><td>{tierLabel(Number(d.tier))} pr. måned</td><td className="pr">{kr(q.base, 2)}</td></tr>
@@ -270,27 +292,28 @@ export function SignupPage() {
             <li>Bilag: købsfakturaer, salgsfakturaer, kvitteringer og kreditnotaer. Bankposteringer og lønkørsler tæller ikke.</li>
           </ul>
           <div className={`opt${d.accepted ? ' on' : ''}`} style={{ marginTop: 18 }}>
-            <input type="checkbox" id="accept" checked={d.accepted} onChange={(e) => { setErrors({}); set('accepted')(e.target.checked); }} aria-describedby={errors.accepted ? 'accept-err' : undefined} />
+            <input type="checkbox" id="accept" checked={d.accepted} onChange={(e) => set('accepted')(e.target.checked)} aria-describedby={errors.accepted ? 'accept-err' : undefined} />
             <label htmlFor="accept">
               Jeg accepterer <Link to="/vilkaar-og-betingelser" target="_blank">vilkår og betingelser</Link> og <Link to="/databehandleraftale" target="_blank">databehandleraftalen</Link>. Du betaler ikke nu. Fakturaen sendes efterfølgende.
             </label>
           </div>
           {errors.accepted && <p className="err" id="accept-err" role="alert">{errors.accepted}</p>}
-          <Nav onBack={() => go(2)} next={next} nextLabel="Accepter og fortsæt" />
+          <Nav onBack={() => go(2)} nextLabel="Accepter og fortsæt" />
         </>
       )}
 
       {step === 4 && (
         <>
-          <h2>Book opstartsmøde</h2>
-          <p className="muted">Videomøde på 30 minutter, hvor vi gennemgår din bogføring og kommer i gang.</p>
-          <SlotPicker days={days} selected={d.slot ? [d.slot] : []} onToggle={(k) => { setErrors({}); set('slot')(k); }} single />
+          <h1 ref={heading} tabIndex={-1}>Ønsket tid til opstartsmøde</h1>
+          <p className="muted">Videomøde på 30 minutter, hvor vi gennemgår din bogføring og kommer i gang. Vælg den tid, du ønsker. Vi bekræfter tiden på mail.</p>
+          <SlotPicker days={days} selected={d.slot ? [d.slot] : []} onToggle={(k) => set('slot')(k)} single />
           {errors.slot && <p className="err" role="alert">{errors.slot}</p>}
-          {chosenDay && <div className="callout" role="status">Valgt tid: {slotText(chosenDay, chosenTime)}. Vi bekræfter tiden på e-mail.</div>}
+          {chosenDay && <div className="callout" role="status">Ønsket tid: {wishText(chosenDay, chosenTime)} – vi bekræfter tiden på mail</div>}
           {failure && <div className="errbox" role="alert">{failure}</div>}
-          <Nav onBack={() => go(3)} next={confirm} nextLabel={sending ? 'Sender...' : 'Bekræft tilmelding'} disabled={sending} />
+          <Nav onBack={() => go(3)} nextLabel={sending ? 'Sender...' : 'Bekræft tilmelding'} disabled={sending} />
         </>
       )}
+      </form>
     </FlowShell>
   );
 }

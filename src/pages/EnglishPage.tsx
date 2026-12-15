@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useLanguage } from '../LanguageContext';
+import { useLanguage } from '../useLanguage';
 
 export function EnglishPage() {
   const { setLanguage } = useLanguage();

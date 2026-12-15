@@ -7,6 +7,7 @@ export interface Lead {
   phone?: string;
   company?: string;
   details: Array<[string, string]>;
+  trap?: string;
 }
 
 let client: SupabaseClient | null = null;
@@ -28,6 +29,7 @@ export const SUBMIT_ERROR =
  * sender en e-mail til revisor@aplusrevision.dk uden nye tjenester eller nøgler.
  */
 export async function submitLead(lead: Lead): Promise<void> {
+  if (lead.trap) return;
   const supabase = getClient();
   if (!supabase) throw new Error(SUBMIT_ERROR);
   const message = lead.details.map(([k, v]) => `${k}: ${v}`).join('\n');

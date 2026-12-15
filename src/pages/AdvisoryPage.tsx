@@ -16,7 +16,7 @@ export function AdvisoryPage() {
             <div className="box">
               <h3 style={{ marginBottom: 6 }}>Book rådgivning</h3>
               <p className="small muted">Videomøde, 495 kr. pr. time ekskl. moms.</p>
-              <p>Du vælger emne og de tider, der passer dig. Vi bekræfter en tid på e-mail.</p>
+              <p>Du vælger emne og ønsket tid. Vi bekræfter tiden på mail.</p>
               <p style={{ margin: '14px 0 8px' }}><Link className="btn" to="/raadgivning/book">Book rådgivning</Link></p>
               <p className="small muted" style={{ margin: 0 }}>Du betaler ikke på forhånd. Fakturaen kommer bagefter.</p>
             </div>

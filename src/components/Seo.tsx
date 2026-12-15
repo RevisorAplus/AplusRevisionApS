@@ -1,6 +1,6 @@
 import { useLayoutEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { useLanguage } from "../LanguageContext";
+import { useLanguage } from "../useLanguage";
 import { seoFor } from "../seo";
 
 function saetMeta(navn: string, indhold: string, property = false) {

@@ -19,13 +19,7 @@
     <loc>https://www.aplusrevision.dk/aarsregnskab/</loc>
   </url>
   <url>
-    <loc>https://www.aplusrevision.dk/aarsregnskab/bestil/</loc>
-  </url>
-  <url>
     <loc>https://www.aplusrevision.dk/raadgivning/</loc>
-  </url>
-  <url>
-    <loc>https://www.aplusrevision.dk/raadgivning/book/</loc>
   </url>
   <url>
     <loc>https://www.aplusrevision.dk/priser/</loc>
@@ -38,8 +32,5 @@
   </url>
   <url>
     <loc>https://www.aplusrevision.dk/kontakt/</loc>
-  </url>
-  <url>
-    <loc>https://www.aplusrevision.dk/tilmelding/</loc>
   </url>
 </urlset>

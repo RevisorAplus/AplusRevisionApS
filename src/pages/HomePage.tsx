@@ -105,8 +105,8 @@ export function HomePage() {
           <div>
             <h2>Kontakt</h2>
             <p style={{ marginBottom: 4 }}>A+ Revision ApS, {ADDRESS}</p>
-            <p style={{ marginBottom: 4 }}>Telefon +45 50 29 51 59</p>
-            <p style={{ marginBottom: 4 }}>revisor@aplusrevision.dk</p>
+            <p style={{ marginBottom: 4 }}>Telefon <a href="tel:+4550295159">+45 50 29 51 59</a></p>
+            <p style={{ marginBottom: 4 }}><a href="mailto:revisor@aplusrevision.dk">revisor@aplusrevision.dk</a></p>
             <p>Man-Fre 9:00-16:00</p>
             <p style={{ marginTop: 14 }}><Link className="btn" to="/tilmelding">Bliv kunde</Link></p>
           </div>

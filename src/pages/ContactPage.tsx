@@ -1,16 +1,19 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ADDRESS } from '../components/Layout';
-import { ErrorSummary, Field, PageHead } from '../components/Ui';
+import { ErrorSummary, Field, Honeypot, PageHead } from '../components/Ui';
 import { submitLead } from '../lib/submit';
 import { checkEmail, checkPhone, clean, required, type Errors } from '../lib/validate';
 
 function ContactForm() {
-  const [v, setV] = useState({ name: '', email: '', phone: '', message: '' });
+  const [v, setV] = useState({ name: '', email: '', phone: '', message: '', trap: '' });
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle');
   const [failure, setFailure] = useState('');
-  const set = (k: keyof typeof v) => (val: string) => setV({ ...v, [k]: val });
+  const set = (k: keyof typeof v) => (val: string) => {
+    setErrors((e) => Object.fromEntries(Object.entries(e).filter(([key]) => key !== k)));
+    setV((p) => ({ ...p, [k]: val }));
+  };
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,6 +30,7 @@ function ContactForm() {
     try {
       await submitLead({
         source: 'contact_form',
+        trap: v.trap,
         name: v.name.trim(),
         email: v.email.trim(),
         phone: v.phone.trim(),
@@ -49,6 +53,7 @@ function ContactForm() {
   return (
     <form onSubmit={send} noValidate>
       <ErrorSummary errors={errors} />
+      <Honeypot value={v.trap} onChange={set('trap')} />
       <Field id="c-name" label="Navn" required value={v.name} onChange={set('name')} error={errors.name} autoComplete="name" />
       <Field id="c-email" label="E-mail" required type="email" value={v.email} onChange={set('email')} error={errors.email} autoComplete="email" />
       <Field id="c-phone" label="Telefon" type="tel" value={v.phone} onChange={set('phone')} error={errors.phone} autoComplete="tel" />
@@ -69,8 +74,8 @@ export function ContactPage() {
             <h2>Kontaktoplysninger</h2>
             <table><tbody>
               <tr><td className="muted">Adresse</td><td>A+ Revision ApS, {ADDRESS}</td></tr>
-              <tr><td className="muted">Telefon</td><td>+45 50 29 51 59</td></tr>
-              <tr><td className="muted">E-mail</td><td>revisor@aplusrevision.dk</td></tr>
+              <tr><td className="muted">Telefon</td><td><a href="tel:+4550295159">+45 50 29 51 59</a></td></tr>
+              <tr><td className="muted">E-mail</td><td><a href="mailto:revisor@aplusrevision.dk">revisor@aplusrevision.dk</a></td></tr>
               <tr><td className="muted">Åbningstider</td><td>Man-Fre 9:00-16:00</td></tr>
             </tbody></table>
             <h3 style={{ marginTop: 30 }}>Når du bliver kunde</h3>

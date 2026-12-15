@@ -70,11 +70,14 @@ function omdirigering(til: string) {
 }
 
 function githubPagesSpa(): Plugin {
+  let dist = '';
   return {
     name: 'github-pages-spa',
     apply: 'build',
+    configResolved(config) {
+      dist = resolve(config.root, config.build.outDir);
+    },
     closeBundle() {
-      const dist = resolve(process.cwd(), 'dist');
       const index = resolve(dist, 'index.html');
       if (!existsSync(index)) return;
       const kilde = readFileSync(index, 'utf8');

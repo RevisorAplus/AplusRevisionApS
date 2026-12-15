@@ -45,7 +45,7 @@ const da: Record<string, SeoSide> = {
   "/aarsregnskab/bestil": {
     title: "Bestil årsregnskab | A+ Revision",
     description: "Vælg selskabstype, skriv CVR-nummer og accepter vilkårene. Fakturaen kommer bagefter.",
-    robots: "index,follow",
+    robots: "noindex,follow",
   },
   "/raadgivning": {
     title: "Rådgivning: 495 kr. pr. time | A+ Revision",
@@ -55,7 +55,7 @@ const da: Record<string, SeoSide> = {
   "/raadgivning/book": {
     title: "Book rådgivning | A+ Revision",
     description: "Vælg emne og ønskede tider. Rådgivning koster 495 kr. pr. time ekskl. moms.",
-    robots: "index,follow",
+    robots: "noindex,follow",
   },
   "/priser": {
     title: "Priser: fra 795 kr. om måneden | A+ Revision",
@@ -82,7 +82,7 @@ const da: Record<string, SeoSide> = {
   "/tilmelding": {
     title: "Tilmelding | A+ Revision",
     description: "Vælg antal bilag, tilmeld din virksomhed og book et opstartsmøde.",
-    robots: "index,follow",
+    robots: "noindex,follow",
   },
   "/vilkaar-og-betingelser": {
     title: "Vilkår og betingelser | A+ Revision",

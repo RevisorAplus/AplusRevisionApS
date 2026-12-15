@@ -82,13 +82,22 @@ export function FlowShell({ aside, children }: { aside: ReactNode; children: Rea
   );
 }
 
-export function Nav({ onBack, backTo, next, nextLabel, disabled }: {
-  onBack?: () => void; backTo?: string; next?: () => void; nextLabel: string; disabled?: boolean;
+export function Nav({ onBack, backTo, nextLabel, disabled }: {
+  onBack?: () => void; backTo?: string; nextLabel: string; disabled?: boolean;
 }) {
   return (
     <div className="btns">
       {backTo ? <Link to={backTo}>Tilbage</Link> : onBack ? <a href="#tilbage" onClick={(e) => { e.preventDefault(); onBack(); }}>Tilbage</a> : <span />}
-      <button type="button" className="btn" onClick={next} disabled={disabled}>{nextLabel}</button>
+      <button type="submit" className="btn" disabled={disabled}>{nextLabel}</button>
+    </div>
+  );
+}
+
+export function Honeypot({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="hp" aria-hidden="true">
+      <label htmlFor="website">Lad dette felt stå tomt</label>
+      <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" value={value} onChange={(e) => onChange(e.target.value)} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ErrorSummary, Field, FlowShell, SlotPicker } from '../components/Ui';
-import { slotText, upcomingDays } from '../lib/dates';
+import { ErrorSummary, Field, FlowShell, Honeypot, SlotPicker } from '../components/Ui';
+import { upcomingDays, wishText } from '../lib/dates';
 import { ADVISORY_HOURLY, kr } from '../lib/pricing';
 import { submitLead } from '../lib/submit';
 import { checkEmail, checkPhone, clean, required, type Errors } from '../lib/validate';
@@ -10,15 +10,32 @@ const TOPICS = ['Økonomi og budget', 'Moms', 'Løn', 'Årsregnskab', 'Skift af 
 
 export function AdvisoryBookPage() {
   const days = useMemo(() => upcomingDays(5), []);
-  const [v, setV] = useState({ topic: '', note: '', name: '', company: '', phone: '', email: '' });
+  const [v, setV] = useState({ topic: '', note: '', name: '', company: '', phone: '', email: '', trap: '' });
   const [slots, setSlots] = useState<string[]>([]);
   const [errors, setErrors] = useState<Errors>({});
   const [failure, setFailure] = useState('');
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
-  const set = (k: keyof typeof v) => (val: string) => setV({ ...v, [k]: val });
-  const toggle = (k: string) => setSlots((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]));
-  const slotLabels = () => slots.sort().map((k) => { const [iso, t] = k.split(' '); return slotText(days.find((d) => d.iso === iso)!, t); });
+  const heading = useRef<HTMLHeadingElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    window.scrollTo(0, 0);
+    heading.current?.focus();
+  }, [done]);
+  const clearErr = (k: string) => setErrors((e) => Object.fromEntries(Object.entries(e).filter(([key]) => key !== k)));
+  const set = (k: keyof typeof v) => (val: string) => {
+    clearErr(k);
+    setV((p) => ({ ...p, [k]: val }));
+  };
+  const toggle = (k: string) => {
+    clearErr('slots');
+    setSlots((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]));
+  };
+  const slotLabels = () => [...slots].sort().map((k) => { const [iso, t] = k.split(' '); return wishText(days.find((d) => d.iso === iso)!, t); });
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,6 +53,7 @@ export function AdvisoryBookPage() {
     try {
       await submitLead({
         source: 'advisory',
+        trap: v.trap,
         name: v.name.trim(),
         email: v.email.trim(),
         phone: v.phone.trim(),
@@ -43,7 +61,7 @@ export function AdvisoryBookPage() {
         details: [
           ['Type', 'Booking af rådgivning'],
           ['Emne', v.topic],
-          ['Ønskede tider', slotLabels().join('; ')],
+          ['Ønsket tid', slotLabels().join('; ') + ' (afventer bekræftelse)'],
           ['Pris', `${kr(ADVISORY_HOURLY)} pr. time ekskl. moms`],
           ['Note', v.note.trim() || 'Ingen'],
         ],
@@ -67,11 +85,11 @@ export function AdvisoryBookPage() {
   if (done) {
     return (
       <FlowShell aside={aside}>
-        <h2>Tak for din booking</h2>
-        <p className="muted">Vi har modtaget dit ønske om rådgivning. Vi bekræfter en tid på {v.email}.</p>
+        <h1 ref={heading} tabIndex={-1}>Tak for din booking</h1>
+        <p className="muted">Vi har modtaget dit ønske om rådgivning. Vi bekræfter tiden på mail til {v.email}.</p>
         <div className="dl">
           <div className="k">Emne</div><div>{v.topic}</div>
-          <div className="k">Ønskede tider</div><div>{slotLabels().join(', ')}</div>
+          <div className="k">Ønsket tid</div><div>Ønsket tid: {slotLabels().join(', ')} – vi bekræfter tiden på mail</div>
           <div className="k">Pris</div><div>{kr(ADVISORY_HOURLY)} pr. time ekskl. moms, faktureret efterfølgende</div>
         </div>
         <div className="row" style={{ marginTop: 24 }}><Link className="btn" to="/">Gå til forsiden</Link></div>
@@ -81,9 +99,10 @@ export function AdvisoryBookPage() {
 
   return (
     <FlowShell aside={aside}>
-      <h2>Book rådgivning</h2>
-      <p className="muted">Videomøde. Rådgivning koster {kr(ADVISORY_HOURLY)} pr. time ekskl. moms. Vælg emne og de tider, der passer dig, så bekræfter vi en tid.</p>
+      <h1 ref={heading} tabIndex={-1}>Book rådgivning</h1>
+      <p className="muted">Videomøde. Rådgivning koster {kr(ADVISORY_HOURLY)} pr. time ekskl. moms. Vælg emne og de tider, du ønsker, så bekræfter vi tiden på mail.</p>
       <form onSubmit={send} noValidate>
+        <Honeypot value={v.trap} onChange={set('trap')} />
         <ErrorSummary errors={errors} />
         <div className="f">
           <label htmlFor="topic">Emne *</label>
@@ -94,7 +113,7 @@ export function AdvisoryBookPage() {
           {errors.topic && <p className="err" role="alert">{errors.topic}</p>}
         </div>
         <Field id="note" label="Kort beskrivelse" textarea value={v.note} onChange={set('note')} />
-        <h3 style={{ margin: '22px 0 0' }}>Ønskede tider *</h3>
+        <h3 style={{ margin: '22px 0 0' }}>Ønsket tid *</h3>
         <p className="small muted" style={{ margin: 0 }}>Vælg en eller flere.</p>
         <SlotPicker days={days.slice(0, 3)} selected={slots} onToggle={toggle} />
         <SlotPicker days={days.slice(3)} selected={slots} onToggle={toggle} />

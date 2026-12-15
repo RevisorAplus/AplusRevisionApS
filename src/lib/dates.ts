@@ -47,19 +47,28 @@ export function slotText(day: Day, time: string) {
   return `${day.name.toLowerCase()} ${day.date} kl. ${time}`;
 }
 
+export function wishText(day: Day, time: string) {
+  return `${day.date} kl. ${time}`;
+}
+
 export function icsFor(day: Day, time: string, title: string) {
   const [h, m] = time.split(':').map(Number);
   const base = day.iso.replace(/-/g, '');
   const start = `${base}T${pad(h)}${pad(m)}00`;
   const endMin = h * 60 + m + 30;
   const end = `${base}T${pad(Math.floor(endMin / 60))}${pad(endMin % 60)}00`;
+  const now = new Date();
+  const stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
+  const uid = `${start}-${Math.random().toString(36).slice(2, 10)}@aplusrevision.dk`;
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'PRODID:-//A+ Revision ApS//DA',
     'BEGIN:VEVENT',
-    `DTSTART;TZID=Europe/Copenhagen:${start}`,
-    `DTEND;TZID=Europe/Copenhagen:${end}`,
+    `UID:${uid}`,
+    `DTSTAMP:${stamp}`,
+    `DTSTART:${start}`,
+    `DTEND:${end}`,
     `SUMMARY:${title}`,
     'END:VEVENT',
     'END:VCALENDAR',
