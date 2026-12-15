@@ -108,7 +108,7 @@ const mangler: SeoSide = {
 
 const en: SeoSide = {
   title: "A+ Revision ApS | Bookkeeping in Copenhagen",
-  description: `A+ Revision is a small accounting firm in Copenhagen. Fixed monthly price from ${dkk(fromPrice())} excl. VAT.`,
+  description: `Professional bookkeeping and annual accounts for small and medium-sized businesses. A fixed price based on your number of vouchers, from ${dkk(fromPrice())} per month excl. VAT.`,
   robots: "index,follow",
 };
 

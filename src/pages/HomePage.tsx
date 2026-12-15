@@ -12,8 +12,8 @@ export function HomePage() {
           <div>
             <h1>Bogføring, løn og årsregnskab til en fast pris</h1>
             <p className="lead">
-              A+ Revision er et lille regnskabsfirma på Lyngbyvej i København. Du vælger, hvor mange bilag du har om
-              måneden, og betaler en fast pris. Den starter ved {kr(fromPrice())} om måneden {EX_MOMS}.
+              Professionel bogføring og årsregnskab for små og mellemstore virksomheder. Fast pris efter jeres antal
+              bilag, fra {kr(fromPrice())} pr. måned {EX_MOMS}.
             </p>
             <div className="row">
               <Link className="btn" to="/tilmelding">Bliv kunde</Link>
