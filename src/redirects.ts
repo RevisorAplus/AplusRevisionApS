@@ -1,0 +1,15 @@
+export const OLD_URLS: Record<string, string> = {
+  '/services': '/ydelser',
+  '/services/bookkeeping': '/bogforing',
+  '/services/annual-accounts': '/aarsregnskab',
+  '/services/tax-returns': '/ydelser',
+  '/services/vat': '/moms',
+  '/services/advisory': '/raadgivning',
+  '/services/salary': '/loen',
+  '/selvangivelse': '/ydelser',
+  '/services/selvangivelse': '/ydelser',
+  '/pricing': '/priser',
+  '/about': '/om-os',
+  '/contact': '/kontakt',
+  '/skat-deadlines': '/skat-frister',
+};

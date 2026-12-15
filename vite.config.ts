@@ -1,23 +1,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { defineConfig, type Plugin } from 'vite';
+import type { Plugin } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
-import { seoFor } from './src/seo';
+import { PUBLIC_PATHS, seoFor } from './src/seo';
+import { OLD_URLS } from './src/redirects';
+import { EX_MOMS, fromPrice, kr } from './src/lib/pricing';
 
-const PUBLIC_ROUTES = [
-  '/',
-  '/services',
-  '/services/bookkeeping',
-  '/services/annual-accounts',
-  '/services/tax-returns',
-  '/services/vat',
-  '/services/advisory',
-  '/services/salary',
-  '/pricing',
-  '/about',
-  '/contact',
-  '/skat-deadlines',
-];
+const PUBLIC_ROUTES = ['/', ...PUBLIC_PATHS.filter((p) => p !== '/')];
 
 function escapeAttr(value: string) {
   return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
@@ -69,12 +59,39 @@ function medSide(html: string, sti: string) {
   return out;
 }
 
+function omdirigering(til: string) {
+  const url = `https://www.aplusrevision.dk${til}/`;
+  return `<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><title>Siden er flyttet | A+ Revision</title>
+<meta name="robots" content="noindex, follow" />
+<link rel="canonical" href="${url}" />
+<meta http-equiv="refresh" content="0; url=${til}/" />
+<script>location.replace(${JSON.stringify(til + '/')});</script></head>
+<body><p>Siden er flyttet. <a href="${til}/">Gå til den nye side</a>.</p></body></html>
+`;
+}
+
+function prisPladsholdere(): Plugin {
+  return {
+    name: 'pris-pladsholdere',
+    transformIndexHtml(html) {
+      return html
+        .replaceAll('%PRICE_FROM_NUM%', String(fromPrice()))
+        .replaceAll('%PRICE_FROM%', kr(fromPrice()))
+        .replaceAll('%EX_MOMS%', EX_MOMS);
+    },
+  };
+}
+
 function githubPagesSpa(): Plugin {
+  let dist = '';
   return {
     name: 'github-pages-spa',
     apply: 'build',
+    configResolved(config) {
+      dist = resolve(config.root, config.build.outDir);
+    },
     closeBundle() {
-      const dist = resolve(process.cwd(), 'dist');
       const index = resolve(dist, 'index.html');
       if (!existsSync(index)) return;
       const kilde = readFileSync(index, 'utf8');
@@ -87,6 +104,11 @@ function githubPagesSpa(): Plugin {
         const dir = resolve(dist, sti.slice(1));
         mkdirSync(dir, { recursive: true });
         writeFileSync(resolve(dir, 'index.html'), html);
+      }
+      for (const [fra, til] of Object.entries(OLD_URLS)) {
+        const dir = resolve(dist, fra.slice(1));
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(resolve(dir, 'index.html'), omdirigering(til));
       }
       const mangler = seoFor('/findes-ikke', 'da');
       let ikkeFundet = medSide(kilde, '/');
@@ -126,9 +148,12 @@ function githubPagesSpa(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), githubPagesSpa()],
-  base: '/',
-  optimizeDeps: {
-    exclude: ['lucide-react'],
+  plugins: [react(), prisPladsholdere(), githubPagesSpa()],
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test-setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}', 'supabase/**/*.test.ts', 'tests/**/*.test.ts'],
+    restoreMocks: true,
   },
+  base: '/',
 });

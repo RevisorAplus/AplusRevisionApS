@@ -1,6 +1,6 @@
 import { useLayoutEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { useLanguage } from "../i18n/LanguageContext";
+import { useLanguage } from "../useLanguage";
 import { seoFor } from "../seo";
 
 function saetMeta(navn: string, indhold: string, property = false) {
@@ -38,9 +38,6 @@ export function Seo() {
     saetMeta("og:title", side.title, true);
     saetMeta("og:description", side.description, true);
     saetMeta("og:url", side.canonical, true);
-    saetMeta("og:type", "website", true);
-    saetMeta("og:locale", language === "en" ? "en_GB" : "da_DK", true);
-    saetMeta("og:image", "https://www.aplusrevision.dk/aplus-revision-logo.png", true);
   }, [side.title, side.description, side.robots, side.canonical, language]);
 
   return null;

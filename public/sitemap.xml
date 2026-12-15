@@ -1,52 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
   <url>
     <loc>https://www.aplusrevision.dk/</loc>
   </url>
-
   <url>
-    <loc>https://www.aplusrevision.dk/services/</loc>
+    <loc>https://www.aplusrevision.dk/ydelser/</loc>
   </url>
-
   <url>
-    <loc>https://www.aplusrevision.dk/services/bookkeeping/</loc>
+    <loc>https://www.aplusrevision.dk/bogforing/</loc>
   </url>
-
   <url>
-    <loc>https://www.aplusrevision.dk/services/annual-accounts/</loc>
+    <loc>https://www.aplusrevision.dk/moms/</loc>
   </url>
-
   <url>
-    <loc>https://www.aplusrevision.dk/services/tax-returns/</loc>
+    <loc>https://www.aplusrevision.dk/loen/</loc>
   </url>
-
   <url>
-    <loc>https://www.aplusrevision.dk/services/vat/</loc>
+    <loc>https://www.aplusrevision.dk/aarsregnskab/</loc>
   </url>
-
   <url>
-    <loc>https://www.aplusrevision.dk/services/advisory/</loc>
+    <loc>https://www.aplusrevision.dk/raadgivning/</loc>
   </url>
-
   <url>
-    <loc>https://www.aplusrevision.dk/services/salary/</loc>
+    <loc>https://www.aplusrevision.dk/priser/</loc>
   </url>
-
   <url>
-    <loc>https://www.aplusrevision.dk/pricing/</loc>
+    <loc>https://www.aplusrevision.dk/skat-frister/</loc>
   </url>
-
   <url>
-    <loc>https://www.aplusrevision.dk/skat-deadlines/</loc>
+    <loc>https://www.aplusrevision.dk/om-os/</loc>
   </url>
-
   <url>
-    <loc>https://www.aplusrevision.dk/about/</loc>
+    <loc>https://www.aplusrevision.dk/kontakt/</loc>
   </url>
-
-  <url>
-    <loc>https://www.aplusrevision.dk/contact/</loc>
-  </url>
-
 </urlset>
