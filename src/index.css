@@ -325,3 +325,5 @@ button.lnk{background:none;border:0;padding:0;color:#1d3672;text-decoration:unde
  .slotcol > p{grid-column:1/-1;margin:0}
  .slotcol .slotbtn{margin:0}
 }
+.nav a{min-width:44px;justify-content:center}
+.btns a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px 0 0}
