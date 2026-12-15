@@ -50,7 +50,7 @@ function Header() {
             <button className={language === 'en' ? 'on' : ''} onClick={() => setLanguage('en')} aria-label="English">EN</button>
           </span>
           <Link className="btn sm" to="/tilmelding">Bliv kunde</Link>
-          <button className="burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)} />
+          <button className="burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><span className="bars" /></button>
         </div>
       </div>
     </header>
@@ -88,7 +88,7 @@ function Footer() {
           <h4>Kontakt</h4>
           <a href="tel:+4550295159">+45 50 29 51 59</a>
           <a href="mailto:revisor@aplusrevision.dk">revisor@aplusrevision.dk</a>
-          <p>Man-Fre 9:00-16:00</p>
+          <p>Man–fre 09:00–16:00</p>
         </div>
         <div className="bot">© 2026 A+ Revision ApS. Alle rettigheder forbeholdes.</div>
       </div>
@@ -96,11 +96,17 @@ function Footer() {
   );
 }
 
+function TestBanner() {
+  if (import.meta.env.VITE_LEAD_DRY_RUN !== '1' && import.meta.env.VITE_LEAD_TEST_MODE !== '1') return null;
+  return <div className="testbanner" role="note">Testtilstand: der sendes ingen tilmelding</div>;
+}
+
 export function Layout() {
   const { language } = useLanguage();
   return (
     <>
       <Seo />
+      <TestBanner />
       <Header />
       <main>{language === 'en' ? <EnglishPage /> : <Outlet />}</main>
       <Footer />
@@ -110,7 +116,6 @@ export function Layout() {
 
 const FLOW_LABELS: Record<string, string> = {
   '/tilmelding': 'Tilmelding',
-  '/aarsregnskab/bestil': 'Bestil årsregnskab',
   '/raadgivning/book': 'Book rådgivning',
 };
 
@@ -120,6 +125,7 @@ export function FlowLayout() {
   return (
     <>
       <Seo />
+      <TestBanner />
       <header className="hd">
         <div className="wrap">
           <Link to="/">

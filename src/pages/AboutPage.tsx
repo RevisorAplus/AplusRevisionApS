@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { PageHead } from '../components/Ui';
+import { ADVISORY_HOURLY, EX_MOMS, NBSP, kr } from '../lib/pricing';
 
 export function AboutPage() {
   return (
@@ -25,7 +26,7 @@ export function AboutPage() {
               <li>Du betaler ikke på forhånd</li>
               <li>Du ser prisen, før du tilmelder dig</li>
               <li>Du hører fra os hver måned</li>
-              <li>Rådgivning: 495 kr. pr. time ekskl. moms</li>
+              <li>Rådgivning: {kr(ADVISORY_HOURLY)} pr.{NBSP}time {EX_MOMS}</li>
               <li>Vi overtager fra din nuværende bogholder</li>
             </ul>
             <p style={{ marginTop: 22 }}><Link className="btn" to="/tilmelding">Bliv kunde</Link></p>

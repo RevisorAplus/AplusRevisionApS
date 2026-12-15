@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHead } from '../components/Ui';
-import { ANNUAL_ONLY, kr, vatOn, type CompanyType } from '../lib/pricing';
+import { ANNUAL_ONLY, COMPANY_TYPES, EX_MOMS, NBSP, VAT_RATE, kr, vatOn, type CompanyType } from '../lib/pricing';
 
 export function AnnualPage() {
   const [type, setType] = useState<CompanyType>('aps');
@@ -16,9 +16,9 @@ export function AnnualPage() {
             <div className="blk">
               <h2>Fast pris</h2>
               <table><tbody>
-                {Object.values(ANNUAL_ONLY).map((a) => <tr key={a.label}><td>{a.label}</td><td className="pr">{kr(a.price)}</td></tr>)}
+                {COMPANY_TYPES.map((k) => <tr key={k}><td>{ANNUAL_ONLY[k].longLabel}</td><td className="pr">{kr(ANNUAL_ONLY[k].price)}</td></tr>)}
               </tbody></table>
-              <p className="small muted" style={{ marginTop: 8 }}>Priserne er ekskl. moms og gælder pr. årsregnskab.</p>
+              <p className="small muted" style={{ marginTop: 8 }}>Priserne er {EX_MOMS} og gælder pr.{NBSP}årsregnskab.</p>
             </div>
             <div className="blk">
               <h2>Det er med</h2>
@@ -38,15 +38,15 @@ export function AnnualPage() {
               <div className="f">
                 <label htmlFor="type">Selskabstype</label>
                 <select id="type" className="in" value={type} onChange={(e) => setType(e.target.value as CompanyType)}>
-                  {(Object.keys(ANNUAL_ONLY) as CompanyType[]).map((k) => <option key={k} value={k}>{ANNUAL_ONLY[k].label}</option>)}
+                  {COMPANY_TYPES.map((k) => <option key={k} value={k}>{ANNUAL_ONLY[k].longLabel}</option>)}
                 </select>
               </div>
               <table><tbody>
-                <tr><td>Pris ekskl. moms</td><td className="pr">{kr(price)}</td></tr>
-                <tr><td>Moms (25 %)</td><td className="pr">{kr(vat, 2)}</td></tr>
+                <tr><td>Pris {EX_MOMS}</td><td className="pr">{kr(price)}</td></tr>
+                <tr><td>Moms ({VAT_RATE * 100}{NBSP}%)</td><td className="pr">{kr(vat, 2)}</td></tr>
                 <tr><td>Pris inkl. moms</td><td className="pr">{kr(inclVat, 2)}</td></tr>
               </tbody></table>
-              <p style={{ margin: '18px 0 8px' }}><Link className="btn" to={`/aarsregnskab/bestil?type=${type}`}>Bestil årsregnskab</Link></p>
+              <p style={{ margin: '18px 0 8px' }}><Link className="btn" to={`/tilmelding?ydelse=aarsregnskab&type=${type}`}>Bestil årsregnskab</Link></p>
               <p className="small muted" style={{ margin: 0 }}>Du betaler ikke nu. Fakturaen kommer bagefter.</p>
             </div>
           </div>

@@ -2,14 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ErrorSummary, Field, FlowShell, Honeypot, SlotPicker } from '../components/Ui';
 import { upcomingDays, wishText } from '../lib/dates';
-import { ADVISORY_HOURLY, kr } from '../lib/pricing';
+import { ADVISORY_HOURLY, EX_MOMS, NBSP, kr } from '../lib/pricing';
 import { submitLead } from '../lib/submit';
 import { checkEmail, checkPhone, clean, required, type Errors } from '../lib/validate';
 
 const TOPICS = ['Økonomi og budget', 'Moms', 'Løn', 'Årsregnskab', 'Skift af regnskabsprogram', 'Andet'];
 
 export function AdvisoryBookPage() {
-  const days = useMemo(() => upcomingDays(5), []);
+  const days = useMemo(() => upcomingDays(6), []);
   const [v, setV] = useState({ topic: '', note: '', name: '', company: '', phone: '', email: '', trap: '' });
   const [slots, setSlots] = useState<string[]>([]);
   const [errors, setErrors] = useState<Errors>({});
@@ -62,7 +62,7 @@ export function AdvisoryBookPage() {
           ['Type', 'Booking af rådgivning'],
           ['Emne', v.topic],
           ['Ønsket tid', slotLabels().join('; ') + ' (afventer bekræftelse)'],
-          ['Pris', `${kr(ADVISORY_HOURLY)} pr. time ekskl. moms`],
+          ['Pris', `${kr(ADVISORY_HOURLY)} pr.${NBSP}time ${EX_MOMS}`],
           ['Note', v.note.trim() || 'Ingen'],
         ],
       });
@@ -78,7 +78,7 @@ export function AdvisoryBookPage() {
     <div className="box" style={{ padding: 18 }}>
       <h3 style={{ marginBottom: 8 }}>Pris</h3>
       <p className="price" style={{ fontSize: 28 }}>{kr(ADVISORY_HOURLY)}</p>
-      <p className="small muted" style={{ margin: '4px 0 0' }}>pr. time ekskl. moms. Faktureres efterfølgende.</p>
+      <p className="small muted" style={{ margin: '4px 0 0' }}>pr.{NBSP}time {EX_MOMS}. Faktureres efterfølgende.</p>
     </div>
   );
 
@@ -90,7 +90,7 @@ export function AdvisoryBookPage() {
         <div className="dl">
           <div className="k">Emne</div><div>{v.topic}</div>
           <div className="k">Ønsket tid</div><div>{slotLabels().join(', ')} – vi bekræfter tiden på mail</div>
-          <div className="k">Pris</div><div>{kr(ADVISORY_HOURLY)} pr. time ekskl. moms, faktureret efterfølgende</div>
+          <div className="k">Pris</div><div>{kr(ADVISORY_HOURLY)} pr.{NBSP}time {EX_MOMS}, faktureret efterfølgende</div>
         </div>
         <div className="row" style={{ marginTop: 24 }}><Link className="btn" to="/">Gå til forsiden</Link></div>
       </FlowShell>
@@ -100,7 +100,7 @@ export function AdvisoryBookPage() {
   return (
     <FlowShell aside={aside}>
       <h1 ref={heading} tabIndex={-1}>Book rådgivning</h1>
-      <p className="muted">Videomøde. Rådgivning koster {kr(ADVISORY_HOURLY)} pr. time ekskl. moms. Vælg emne og de tider, du ønsker, så bekræfter vi tiden på mail.</p>
+      <p className="muted">Videomøde. Rådgivning koster {kr(ADVISORY_HOURLY)} pr.{NBSP}time {EX_MOMS}. Vælg emne og de tider, du ønsker, så bekræfter vi tiden på mail.</p>
       <form onSubmit={send} noValidate>
         <Honeypot value={v.trap} onChange={set('trap')} />
         <ErrorSummary errors={errors} />

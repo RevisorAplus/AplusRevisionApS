@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { kr } from '../lib/pricing';
 
 export function PageHead({ title, lead, img, alt }: { title: string; lead: string; img?: string; alt?: string }) {
   return (
@@ -53,23 +52,6 @@ export function Steps({ steps, current }: { steps: string[]; current: number }) 
         </li>
       ))}
     </ol>
-  );
-}
-
-export function Summary({ rows, total, totalLabel = 'I alt pr. måned' }: { rows: Array<[string, number]>; total: number; totalLabel?: string }) {
-  return (
-    <div className="box" style={{ padding: 18 }}>
-      <h3 style={{ marginBottom: 8 }}>Dit valg</h3>
-      <table className="sum">
-        <tbody>
-          {rows.map(([k, v]) => (
-            <tr key={k}><td>{k}</td><td className="pr">{kr(v)}</td></tr>
-          ))}
-          <tr className="tot"><td>{totalLabel}</td><td className="pr">{kr(total)}</td></tr>
-        </tbody>
-      </table>
-      <p className="small muted" style={{ margin: '8px 0 0' }}>Alle priser ekskl. moms.</p>
-    </div>
   );
 }
 

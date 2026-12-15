@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { PageHead } from '../components/Ui';
+import { ADVISORY_HOURLY, EX_MOMS, EXTRA_EMPLOYEE_PRICE, FEATURED_TIERS, INCLUDED_EMPLOYEES, NBSP, fromPrice, kr, tierLabel, tierPrice } from '../lib/pricing';
 
 interface Props {
   title: string;
@@ -34,16 +35,16 @@ export function ServicePage({ title, lead, img, alt, included, how, forWhom }: P
           <div className="side">
             <div className="box">
               <p className="muted small" style={{ marginBottom: 2 }}>Fra</p>
-              <div className="price">795 kr.<span style={{ fontSize: 17, fontWeight: 400, fontFamily: 'inherit' }}> pr. måned ekskl. moms</span></div>
+              <div className="price">{kr(fromPrice())}<span> pr.{NBSP}måned {EX_MOMS}</span></div>
               <div style={{ margin: '16px 0 6px' }}>
                 <table><tbody>
-                  <tr><td>Op til 30 bilag</td><td className="pr">795 kr.</td></tr>
-                  <tr><td>Op til 60 bilag</td><td className="pr">1.495 kr.</td></tr>
-                  <tr><td>Op til 100 bilag</td><td className="pr">2.495 kr.</td></tr>
+                  {[FEATURED_TIERS.small, FEATURED_TIERS.popular, FEATURED_TIERS.selector].map((m) => (
+                    <tr key={m}><td>{tierLabel(m)}</td><td className="pr">{kr(tierPrice(m))}</td></tr>
+                  ))}
                 </tbody></table>
               </div>
               <p className="small muted">Jo flere bilag, jo lavere pris pr. bilag.</p>
-              <p style={{ margin: '18px 0 10px' }}><Link className="btn" to="/tilmelding">Bliv kunde</Link></p>
+              <p style={{ margin: '18px 0 10px' }}><Link className="btn" to="/tilmelding?ydelse=komplet">Bliv kunde</Link></p>
               <p className="small muted" style={{ margin: 0 }}>Du betaler ikke på forhånd. Fakturaen kommer bagefter.</p>
             </div>
           </div>
@@ -60,7 +61,7 @@ export function BogforingPage() {
       lead="Vi bogfører dine bilag hver måned i Dinero, Billy eller e-conomic og afstemmer din bank. Bogføringen er med i den faste månedspris."
       img="/img/kvitteringer.jpg"
       alt="Hænder gennemgår kvitteringer ved et skrivebord med lommeregner."
-      included={['Månedlig bogføring', 'Bankafstemning', 'Momsopgørelse og -indberetning', 'Løn til op til 5 ansatte', 'Årsregnskab', 'Én fast kontaktperson']}
+      included={['Månedlig bogføring', 'Bankafstemning', 'Momsopgørelse og -indberetning', `Løn til op til ${INCLUDED_EMPLOYEES} ansatte`, 'Årsregnskab', 'Én fast kontaktperson']}
       how={[
         'Du tilmelder dig online og møder din kontaktperson til opstartsmødet. Derefter bogfører vi dine bilag hver måned.',
         'Købsfakturaer, salgsfakturaer, kvitteringer og kreditnotaer tæller hver som ét bilag. Bankposteringer og lønkørsler tæller ikke.',
@@ -79,7 +80,7 @@ export function MomsPage() {
       alt="En person gennemgår regnskabsdokumenter ved et skrivebord."
       included={['Momsopgørelse', 'Momsindberetning', 'Overholdelse af momsfrister']}
       how={[
-        'Momsarbejdet håndteres sammen med din bogføring. Rådgivning om momsregler faktureres separat: 495 kr. pr. time ekskl. moms.',
+        `Momsarbejdet håndteres sammen med din bogføring. Rådgivning om momsregler faktureres separat: ${kr(ADVISORY_HOURLY)} pr.${NBSP}time ${EX_MOMS}.`,
         <Link key="f" to="/skat-frister">Se fristerne for moms</Link>,
       ]}
       forWhom="For virksomheder, der har brug for hjælp med momsadministration."
@@ -91,11 +92,11 @@ export function LoenPage() {
   return (
     <ServicePage
       title="Løn"
-      lead="Vi håndterer din lønadministration. Løn til op til 5 ansatte er med i den faste månedspris."
+      lead={`Vi håndterer din lønadministration. Løn til op til ${INCLUDED_EMPLOYEES} ansatte er med i den faste månedspris.`}
       img="/img/cafe-personale.jpg"
       alt="To medarbejdere i forklæde står bag disken i en café."
-      included={['Op til 5 ansatte er med i prisen', 'Månedlig lønkørsel', 'Lønsedler til medarbejdere', 'Indberetning til SKAT (eIndkomst)', 'Feriepenge og ferieregnskab', 'Pensionsindberetning']}
-      how={['Du leverer timesedler og oplysninger. Vi kører lønnen og sender lønsedler til dine medarbejdere. Derefter koster hver ansat 195 kr. pr. måned ekskl. moms.']}
+      included={[`Op til ${INCLUDED_EMPLOYEES} ansatte er med i prisen`, 'Månedlig lønkørsel', 'Lønsedler til medarbejdere', 'Indberetning til SKAT (eIndkomst)', 'Feriepenge og ferieregnskab', 'Pensionsindberetning']}
+      how={[`Du leverer timesedler og oplysninger. Vi kører lønnen og sender lønsedler til dine medarbejdere. Derefter koster hver ansat ${kr(EXTRA_EMPLOYEE_PRICE)} pr.${NBSP}måned ${EX_MOMS}.`]}
       forWhom="For virksomheder med ansatte, der vil have styr på lønnen."
     />
   );

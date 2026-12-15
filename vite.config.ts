@@ -1,9 +1,11 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { defineConfig, type Plugin } from 'vite';
+import type { Plugin } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { PUBLIC_PATHS, seoFor } from './src/seo';
 import { OLD_URLS } from './src/redirects';
+import { EX_MOMS, fromPrice, kr } from './src/lib/pricing';
 
 const PUBLIC_ROUTES = ['/', ...PUBLIC_PATHS.filter((p) => p !== '/')];
 
@@ -67,6 +69,18 @@ function omdirigering(til: string) {
 <script>location.replace(${JSON.stringify(til + '/')});</script></head>
 <body><p>Siden er flyttet. <a href="${til}/">Gå til den nye side</a>.</p></body></html>
 `;
+}
+
+function prisPladsholdere(): Plugin {
+  return {
+    name: 'pris-pladsholdere',
+    transformIndexHtml(html) {
+      return html
+        .replaceAll('%PRICE_FROM_NUM%', String(fromPrice()))
+        .replaceAll('%PRICE_FROM%', kr(fromPrice()))
+        .replaceAll('%EX_MOMS%', EX_MOMS);
+    },
+  };
 }
 
 function githubPagesSpa(): Plugin {
@@ -134,6 +148,12 @@ function githubPagesSpa(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), githubPagesSpa()],
+  plugins: [react(), prisPladsholdere(), githubPagesSpa()],
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test-setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}', 'supabase/**/*.test.ts', 'tests/**/*.test.ts'],
+    restoreMocks: true,
+  },
   base: '/',
 });

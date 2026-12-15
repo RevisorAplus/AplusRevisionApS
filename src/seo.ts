@@ -1,4 +1,8 @@
+import { ADVISORY_HOURLY, ANNUAL_ONLY, EX_MOMS, EXTRA_EMPLOYEE_PRICE, INCLUDED_EMPLOYEES, SERVICES, annualFromPrice, dkk, fromPrice, kr } from "./lib/pricing";
+
 const SITE = "https://www.aplusrevision.dk";
+const FROM = kr(fromPrice());
+const A = ANNUAL_ONLY;
 
 export type SeoSide = {
   title: string;
@@ -10,36 +14,36 @@ const da: Record<string, SeoSide> = {
   "/": {
     title: "Bogføring, løn og årsregnskab til fast pris | A+ Revision",
     description:
-      "Bogføring, moms, løn og årsregnskab til en fast månedspris efter antal bilag. Fra 795 kr./md. ekskl. moms. Lyngbyvej, København.",
+      `Bogføring, moms, løn og årsregnskab til en fast månedspris efter antal bilag. Fra ${FROM}/md. ${EX_MOMS}. Lyngbyvej, København.`,
     robots: "index,follow",
   },
   "/ydelser": {
     title: "Ydelser: bogføring, moms, løn og årsregnskab | A+ Revision",
     description:
-      "Bogføring, moms, løn og årsregnskab er med i den faste månedspris fra 795 kr. ekskl. moms. Rådgivning koster 495 kr. pr. time.",
+      `${SERVICES.komplet.label} fra ${FROM} pr. måned og ${SERVICES.aarsregnskab.label} fra ${kr(annualFromPrice())} ${EX_MOMS}. Rådgivning koster ${kr(ADVISORY_HOURLY)} pr. time.`,
     robots: "index,follow",
   },
   "/bogforing": {
-    title: "Løbende bogføring fra 795 kr. om måneden | A+ Revision",
+    title: `Løbende bogføring fra ${FROM} om måneden | A+ Revision`,
     description:
-      "Vi bogfører i Dinero, Billy eller e-conomic og afstemmer din bank hver måned. Fast pris efter antal bilag, fra 795 kr. ekskl. moms.",
+      `Vi bogfører i Dinero, Billy eller e-conomic og afstemmer din bank hver måned. Fast pris efter antal bilag, fra ${FROM} ${EX_MOMS}.`,
     robots: "index,follow",
   },
   "/moms": {
     title: "Moms: opgørelse og indberetning | A+ Revision",
-    description: "Vi opgør og indberetter din moms. Det er med i den faste månedspris fra 795 kr. ekskl. moms.",
+    description: `Vi opgør og indberetter din moms. Det er med i den faste månedspris fra ${FROM} ${EX_MOMS}.`,
     robots: "index,follow",
   },
   "/loen": {
-    title: "Løn til op til 5 ansatte i prisen | A+ Revision",
+    title: `Løn til op til ${INCLUDED_EMPLOYEES} ansatte i prisen | A+ Revision`,
     description:
-      "Lønkørsel, lønsedler og indberetning til eIndkomst. Op til 5 ansatte er med, derefter 195 kr. pr. ansat pr. måned ekskl. moms.",
+      `Lønkørsel, lønsedler og indberetning til eIndkomst. Op til ${INCLUDED_EMPLOYEES} ansatte er med, derefter ${kr(EXTRA_EMPLOYEE_PRICE)} pr. ansat pr. måned ${EX_MOMS}.`,
     robots: "index,follow",
   },
   "/aarsregnskab": {
-    title: "Årsregnskab til fast pris | A+ Revision",
+    title: `${SERVICES.aarsregnskab.label} til fast pris | A+ Revision`,
     description:
-      "Årsregnskab alene: enkeltmandsvirksomhed 3.995 kr., ApS 5.995 kr., holdingselskab 1.995 kr. ekskl. moms. Bestil online.",
+      `Årsregnskab alene: enkeltmandsvirksomhed ${kr(A.enkeltmand.price)}, ApS ${kr(A.aps.price)}, holdingselskab ${kr(A.holding.price)} ${EX_MOMS}. Bestil online.`,
     robots: "index,follow",
   },
   "/aarsregnskab/bestil": {
@@ -48,19 +52,19 @@ const da: Record<string, SeoSide> = {
     robots: "noindex,follow",
   },
   "/raadgivning": {
-    title: "Rådgivning: 495 kr. pr. time | A+ Revision",
-    description: "Økonomisk rådgivning og sparring. Du booker selv en tid online. 495 kr. pr. time ekskl. moms.",
+    title: `Rådgivning: ${kr(ADVISORY_HOURLY)} pr. time | A+ Revision`,
+    description: `Økonomisk rådgivning og sparring. Du booker selv en tid online. ${kr(ADVISORY_HOURLY)} pr. time ${EX_MOMS}.`,
     robots: "index,follow",
   },
   "/raadgivning/book": {
     title: "Book rådgivning | A+ Revision",
-    description: "Vælg emne og ønskede tider. Rådgivning koster 495 kr. pr. time ekskl. moms.",
+    description: `Vælg emne og ønskede tider. Rådgivning koster ${kr(ADVISORY_HOURLY)} pr. time ${EX_MOMS}.`,
     robots: "noindex,follow",
   },
   "/priser": {
-    title: "Priser: fra 795 kr. om måneden | A+ Revision",
+    title: `Priser: fra ${FROM} om måneden | A+ Revision`,
     description:
-      "Fast månedspris efter antal bilag, fra 795 kr. ekskl. moms. Årsregnskab alene fra 1.995 kr. Rådgivning 495 kr. pr. time.",
+      `Fast månedspris efter antal bilag, fra ${FROM} ${EX_MOMS}. Årsregnskab alene fra ${kr(annualFromPrice())}. Rådgivning ${kr(ADVISORY_HOURLY)} pr. time.`,
     robots: "index,follow",
   },
   "/skat-frister": {
@@ -76,7 +80,7 @@ const da: Record<string, SeoSide> = {
   },
   "/kontakt": {
     title: "Kontakt A+ Revision | +45 50 29 51 59",
-    description: "Ring +45 50 29 51 59 eller skriv til revisor@aplusrevision.dk. Man-Fre 9:00-16:00.",
+    description: "Ring +45 50 29 51 59 eller skriv til revisor@aplusrevision.dk. Man–fre 09:00–16:00.",
     robots: "index,follow",
   },
   "/tilmelding": {
@@ -104,7 +108,7 @@ const mangler: SeoSide = {
 
 const en: SeoSide = {
   title: "A+ Revision ApS | Bookkeeping in Copenhagen",
-  description: "A+ Revision is a small accounting firm in Copenhagen. Fixed monthly price from DKK 795 excl. VAT.",
+  description: `A+ Revision is a small accounting firm in Copenhagen. Fixed monthly price from ${dkk(fromPrice())} excl. VAT.`,
   robots: "index,follow",
 };
 

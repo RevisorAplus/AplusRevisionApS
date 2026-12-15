@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../useLanguage';
+import { ADVISORY_HOURLY, INCLUDED_EMPLOYEES, dkk, fromPrice } from '../lib/pricing';
 
 export function EnglishPage() {
   const { setLanguage } = useLanguage();
@@ -12,12 +13,12 @@ export function EnglishPage() {
           annual accounts for a fixed monthly price. We do not offer statutory audit.
         </p>
         <p>
-          The price depends on the number of documents (bilag) per month and starts at DKK 795 excl. VAT.
-          Payroll for up to 5 employees is included. Advice is DKK 495 per hour excl. VAT.
+          The price depends on the number of documents (bilag) per month and starts at {dkk(fromPrice())} excl. VAT.
+          Payroll for up to {INCLUDED_EMPLOYEES} employees is included. Advice is {dkk(ADVISORY_HOURLY)} per hour excl. VAT.
         </p>
         <p>
           The self-service sign-up, annual accounts order and advisory booking are in Danish. You can also call
-          +45 50 29 51 59 or write to revisor@aplusrevision.dk (Monday to Friday, 9:00-16:00).
+          +45 50 29 51 59 or write to revisor@aplusrevision.dk (Monday to Friday, 09:00–16:00).
         </p>
         <p className="row">
           <Link className="btn" to="/tilmelding" onClick={() => setLanguage('da')}>Bliv kunde (Danish)</Link>

@@ -1,3 +1,4 @@
+import { NBSP } from '../lib/pricing';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ADDRESS } from '../components/Layout';
@@ -72,11 +73,11 @@ export function ContactPage() {
         <div className="wrap two">
           <div>
             <h2>Kontaktoplysninger</h2>
-            <table><tbody>
+            <table className="kv"><tbody>
               <tr><td className="muted">Adresse</td><td>A+ Revision ApS, {ADDRESS}</td></tr>
-              <tr><td className="muted">Telefon</td><td><a href="tel:+4550295159">+45 50 29 51 59</a></td></tr>
+              <tr><td className="muted">Telefon</td><td><a href="tel:+4550295159">+45{NBSP}50{NBSP}29{NBSP}51{NBSP}59</a></td></tr>
               <tr><td className="muted">E-mail</td><td><a href="mailto:revisor@aplusrevision.dk">revisor@aplusrevision.dk</a></td></tr>
-              <tr><td className="muted">Åbningstider</td><td>Man-Fre 9:00-16:00</td></tr>
+              <tr><td className="muted">Åbningstider</td><td>Man–fre 09:00–16:00</td></tr>
             </tbody></table>
             <h3 style={{ marginTop: 30 }}>Når du bliver kunde</h3>
             <ul className="plain">
@@ -85,13 +86,13 @@ export function ContactPage() {
               <li>Du får én fast kontaktperson.</li>
             </ul>
             <div className="box" style={{ marginTop: 28, background: '#f5f4f0' }}>
-              <h2 style={{ fontSize: 22 }}>Ny kunde – se din pris og tilmeld dig online</h2>
+              <h3>Bliv kunde</h3>
               <p>Vælg antal bilag, se din faste månedspris og tilmeld dig.</p>
               <Link className="btn" to="/tilmelding">Bliv kunde</Link>
             </div>
           </div>
           <div>
-            <h2>Eksisterende kunder og andre henvendelser</h2>
+            <h2>Send en besked</h2>
             <p className="muted">Send os en besked, så vender vi tilbage.</p>
             <ContactForm />
           </div>

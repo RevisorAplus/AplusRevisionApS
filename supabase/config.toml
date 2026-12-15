@@ -1,0 +1,2 @@
+[functions.list-website-signups]
+verify_jwt = false

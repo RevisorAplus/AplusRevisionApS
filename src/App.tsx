@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AnnualOrderRedirect } from './pages/AnnualOrderRedirect';
 import { LanguageProvider } from './LanguageContext';
 import { FlowLayout, Layout } from './components/Layout';
 import { ScrollToTop } from './components/ScrollToTop';
@@ -12,7 +13,6 @@ import { SkatFristerPage } from './pages/SkatFristerPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { SignupPage } from './pages/SignupPage';
-import { AnnualOrderPage } from './pages/AnnualOrderPage';
 import { AdvisoryBookPage } from './pages/AdvisoryBookPage';
 import { DatabehandlerPage, VilkaarPage } from './pages/TermsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -45,7 +45,7 @@ function App() {
           </Route>
           <Route element={<FlowLayout />}>
             <Route path="tilmelding" element={<SignupPage />} />
-            <Route path="aarsregnskab/bestil" element={<AnnualOrderPage />} />
+            <Route path="aarsregnskab/bestil" element={<AnnualOrderRedirect />} />
             <Route path="raadgivning/book" element={<AdvisoryBookPage />} />
           </Route>
         </Routes>
