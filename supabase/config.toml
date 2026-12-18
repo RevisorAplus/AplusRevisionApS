@@ -1,2 +1,8 @@
 [functions.list-website-signups]
 verify_jwt = false
+
+[functions.track-visit]
+verify_jwt = false
+
+[functions.site-stats]
+verify_jwt = false

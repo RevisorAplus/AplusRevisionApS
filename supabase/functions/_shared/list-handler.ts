@@ -1,3 +1,5 @@
+import { readBearer, safeEqual } from './auth.ts';
+
 const COLUMNS = 'id,created_at,status,source,name,email,phone,company,language,lead_data';
 const CORS_HEADERS = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: CORS_HEADERS });
@@ -8,20 +10,11 @@ export interface ListEnv {
   SUPABASE_SERVICE_ROLE_KEY?: string;
 }
 
-function safeEqual(a: string, b: string) {
-  const x = new TextEncoder().encode(a);
-  const y = new TextEncoder().encode(b);
-  let diff = x.length ^ y.length;
-  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
-  return diff === 0;
-}
-
 /** Read-only list of website signups for the owner's own tools. Guarded by a shared bearer token. */
 export async function handleList(req: Request, env: ListEnv, fetchFn: typeof fetch): Promise<Response> {
   if (req.method !== 'GET') return json({ error: 'method not allowed' }, 405);
   if (!env.WEBSITE_LEADS_READ_TOKEN) return json({ error: 'not configured' }, 503);
-  const given = /^Bearer (.+)$/.exec(req.headers.get('Authorization') ?? '')?.[1] ?? '';
-  if (!safeEqual(given, env.WEBSITE_LEADS_READ_TOKEN)) return json({ error: 'unauthorized' }, 401);
+  if (!safeEqual(readBearer(req), env.WEBSITE_LEADS_READ_TOKEN)) return json({ error: 'unauthorized' }, 401);
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: 'not configured' }, 503);
 
   const url = new URL(req.url);

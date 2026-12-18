@@ -4,6 +4,7 @@ import { ErrorSummary, Field, FlowShell, Honeypot, SlotPicker } from '../compone
 import { upcomingDays, wishText } from '../lib/dates';
 import { ADVISORY_HOURLY, EX_MOMS, NBSP, kr } from '../lib/pricing';
 import { submitLead } from '../lib/submit';
+import { trackSubmit } from '../lib/track';
 import { checkEmail, checkPhone, clean, required, type Errors } from '../lib/validate';
 
 const TOPICS = ['Økonomi og budget', 'Moms', 'Løn', 'Årsregnskab', 'Skift af regnskabsprogram', 'Andet'];
@@ -66,6 +67,7 @@ export function AdvisoryBookPage() {
           ['Note', v.note.trim() || 'Ingen'],
         ],
       });
+      if (!v.trap) trackSubmit('advisory');
       setDone(true);
     } catch (err) {
       setFailure((err as Error).message);
@@ -85,6 +87,7 @@ export function AdvisoryBookPage() {
   if (done) {
     return (
       <FlowShell aside={aside}>
+        <div data-clarity-mask="true">
         <h1 ref={heading} tabIndex={-1}>Tak for din booking</h1>
         <p className="muted">Vi har modtaget dit ønske om rådgivning. Vi bekræfter tiden på mail til {v.email}.</p>
         <div className="dl">
@@ -93,6 +96,7 @@ export function AdvisoryBookPage() {
           <div className="k">Pris</div><div>{kr(ADVISORY_HOURLY)} pr.{NBSP}time {EX_MOMS}, faktureret efterfølgende</div>
         </div>
         <div className="row" style={{ marginTop: 24 }}><Link className="btn" to="/">Gå til forsiden</Link></div>
+        </div>
       </FlowShell>
     );
   }
@@ -101,7 +105,7 @@ export function AdvisoryBookPage() {
     <FlowShell aside={aside}>
       <h1 ref={heading} tabIndex={-1}>Book rådgivning</h1>
       <p className="muted">Videomøde. Rådgivning koster {kr(ADVISORY_HOURLY)} pr.{NBSP}time {EX_MOMS}. Vælg emne og de tider, du ønsker, så bekræfter vi tiden på mail.</p>
-      <form onSubmit={send} noValidate>
+      <form onSubmit={send} noValidate data-clarity-mask="true">
         <Honeypot value={v.trap} onChange={set('trap')} />
         <ErrorSummary errors={errors} />
         <div className="f">

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { ADDRESS } from '../components/Layout';
 import { ErrorSummary, Field, Honeypot, PageHead } from '../components/Ui';
 import { submitLead } from '../lib/submit';
+import { trackSubmit } from '../lib/track';
 import { checkEmail, checkPhone, clean, required, type Errors } from '../lib/validate';
 
 function ContactForm() {
@@ -37,6 +38,7 @@ function ContactForm() {
         phone: v.phone.trim(),
         details: [['Besked', v.message.trim()]],
       });
+      if (!v.trap) trackSubmit('contact');
       setStatus('done');
     } catch (err) {
       setFailure((err as Error).message);
@@ -52,7 +54,7 @@ function ContactForm() {
     );
   }
   return (
-    <form onSubmit={send} noValidate>
+    <form onSubmit={send} noValidate data-clarity-mask="true">
       <ErrorSummary errors={errors} />
       <Honeypot value={v.trap} onChange={set('trap')} />
       <Field id="c-name" label="Navn" required value={v.name} onChange={set('name')} error={errors.name} autoComplete="name" />

@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { useOrphanGuard } from '../useOrphanGuard';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useLanguage } from '../useLanguage';
+import { openCookieSettings } from '../lib/cookieSettings';
+import { CookieBanner } from './CookieBanner';
+import { PageTracker } from './PageTracker';
 import { Seo } from './Seo';
 import { EnglishPage } from '../pages/EnglishPage';
 
@@ -84,6 +87,8 @@ function Footer() {
           <Link to="/kontakt">Kontakt</Link>
           <Link to="/vilkaar-og-betingelser">Vilkår og betingelser</Link>
           <Link to="/databehandleraftale">Databehandleraftale</Link>
+          <Link to="/privatlivspolitik">Privatlivspolitik</Link>
+          <button type="button" className="ftlink" onClick={openCookieSettings}>Cookieindstillinger</button>
         </div>
         <div>
           <h4>Kontakt</h4>
@@ -112,6 +117,8 @@ export function Layout() {
       <Header />
       <main>{language === 'en' ? <EnglishPage /> : <Outlet />}</main>
       <Footer />
+      <PageTracker />
+      <CookieBanner />
     </>
   );
 }
@@ -142,7 +149,11 @@ export function FlowLayout() {
         <span>A+ Revision ApS</span>
         <a href="tel:+4550295159">Telefon +45 50 29 51 59</a>
         <a href="mailto:revisor@aplusrevision.dk">revisor@aplusrevision.dk</a>
+        <Link to="/privatlivspolitik">Privatlivspolitik</Link>
+        <button type="button" className="ftlink" onClick={openCookieSettings}>Cookieindstillinger</button>
       </div>
+      <PageTracker />
+      <CookieBanner />
     </>
   );
 }

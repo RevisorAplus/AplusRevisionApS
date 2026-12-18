@@ -334,6 +334,28 @@ button.lnk{background:none;border:0;padding:0;color:#1d3672;text-decoration:unde
 .co-h button.lnk{min-width:44px;min-height:44px;justify-content:flex-end}
 .inl{display:inline-flex;align-items:center;min-height:44px;margin-right:18px;gap:8px}
 .opt{min-height:44px}
+html.cookie-open{scroll-padding-bottom:var(--cookie-pad, 180px)}
+html.cookie-open body{padding-bottom:var(--cookie-pad, 180px)}
+html.cookie-open .btns a,html.cookie-open .btns button{scroll-margin-bottom:calc(var(--cookie-pad, 180px) + 12px)}
+.cookiebar{position:fixed;z-index:40;left:0;right:0;bottom:0;max-width:100%;background:#fff;border-top:1px solid #cfd4da;max-height:40vh;overflow:auto;padding:12px 0}
+.cookiebar h2{font-size:20px;margin-bottom:4px}
+.cookiebar p{font-size:15px;line-height:1.45;margin:0 0 6px}
+.cookiebar a{font-weight:600}
+.cookie-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;margin-top:8px}
+.cookie-actions .btn{flex:1 1 200px;max-width:280px}
+.cookie-necessary,.cookie-switch{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;border-top:1px solid #e4e7eb;margin:0}
+.cookie-switch span,.cookie-necessary span:first-child{font-weight:600;color:#323f4b}
+.cookie-switch input{width:44px;height:26px;margin:0;accent-color:#1d3672;flex:none}
+.cookiebar button.lnk{margin-top:4px;min-height:44px}
+.ft button.ftlink,.flowfoot button.ftlink{background:none;border:0;padding:0;font:inherit;cursor:pointer;text-align:left}
+.ft button.ftlink{color:#cbd2d9;display:flex;align-items:center;min-height:44px}
+.flowfoot button.ftlink{color:inherit;display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
+@media (max-width:767px){
+ .cookiebar{max-height:46vh}
+ .cookie-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .cookie-actions .btn{max-width:none;width:100%;min-width:0;padding:0 8px}
+ .cookie-actions.single{grid-template-columns:1fr}
+}
 .pc-lead{max-width:72ch}
 p,li,dd,dt,td,th,label,small,.opt,.callout,.errbox,.lead{text-wrap:pretty}
 h1,h2,h3,h4{text-wrap:balance}
