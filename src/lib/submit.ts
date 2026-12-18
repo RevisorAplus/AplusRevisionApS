@@ -54,5 +54,9 @@ export async function submitLead(lead: Lead): Promise<void> {
   if (!supabase) throw new Error(SUBMIT_ERROR);
   const { error } = await supabase.from('contact_leads').insert(row);
   if (error) throw new Error(SUBMIT_ERROR);
-  (window as unknown as { gtag_report_conversion?: () => void }).gtag_report_conversion?.();
+  try {
+    window.gtag_report_conversion?.();
+  } catch {
+    /* Annoncemåling må ikke blokere formularen. Uden marketing-samtykke findes funktionen ikke. */
+  }
 }

@@ -142,6 +142,21 @@ describe('submitLead', () => {
     await (await load())({ ...lead(), trap: 'bot' });
     expect(insert).not.toHaveBeenCalled();
   });
+  it('is a no-op without marketing consent and does not fail the lead if ads throw', async () => {
+    vi.stubEnv('VITE_SUPABASE_URL', 'http://localhost:1');
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'test-key');
+    const report = vi.fn();
+    delete window.gtag_report_conversion;
+    await (await load())(lead());
+    expect(report).not.toHaveBeenCalled();
+    window.gtag_report_conversion = report;
+    await (await load())(lead());
+    expect(report).toHaveBeenCalledTimes(1);
+    window.gtag_report_conversion = () => {
+      throw new Error('ads blocked');
+    };
+    await expect((await load())(lead())).resolves.toBeUndefined();
+  });
   it('dry run makes no network call', async () => {
     vi.stubEnv('VITE_LEAD_DRY_RUN', '1');
     const info = vi.spyOn(console, 'info').mockImplementation(() => {});

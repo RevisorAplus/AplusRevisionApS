@@ -15,6 +15,7 @@ import { ContactPage } from './pages/ContactPage';
 import { SignupPage } from './pages/SignupPage';
 import { AdvisoryBookPage } from './pages/AdvisoryBookPage';
 import { DatabehandlerPage, VilkaarPage } from './pages/TermsPage';
+import { PrivacyPage } from './pages/PrivacyPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { OLD_URLS } from './redirects';
 
@@ -38,6 +39,7 @@ function App() {
             <Route path="kontakt" element={<ContactPage />} />
             <Route path="vilkaar-og-betingelser" element={<VilkaarPage />} />
             <Route path="databehandleraftale" element={<DatabehandlerPage />} />
+            <Route path="privatlivspolitik" element={<PrivacyPage />} />
             {Object.entries(OLD_URLS).map(([from, to]) => (
               <Route key={from} path={from.slice(1)} element={<Navigate to={to} replace />} />
             ))}

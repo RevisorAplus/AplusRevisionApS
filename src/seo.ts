@@ -83,6 +83,11 @@ const da: Record<string, SeoSide> = {
     description: "Ring +45 50 29 51 59 eller skriv til revisor@aplusrevision.dk. Man–fre 09:00–16:00.",
     robots: "index,follow",
   },
+  "/privatlivspolitik": {
+    title: "Privatlivspolitik | A+ Revision",
+    description: "Sådan behandler A+ Revision ApS personoplysninger, anonym besøgsstatistik, Microsoft Clarity og Google Ads.",
+    robots: "index,follow",
+  },
   "/tilmelding": {
     title: "Tilmelding | A+ Revision",
     description: "Vælg antal bilag, tilmeld din virksomhed og book et opstartsmøde.",

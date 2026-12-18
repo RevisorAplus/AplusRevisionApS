@@ -9,10 +9,11 @@ import {
 } from '../lib/pricing';
 import { buildDetails, buildLeadData, quoteFor } from '../lib/signupPayload';
 import { isTestMode, submitLead } from '../lib/submit';
+import { trackSignupStep, trackSubmit } from '../lib/track';
 import type { Errors } from '../lib/validate';
 import { initialState, reducer } from '../signup/reducer';
 import { MAX_COMPANIES, hasAarsregnskab, hasKomplet, isOver, type CompanyState } from '../signup/types';
-import { STEP_LABELS, stepsFor, validateStep, type StepKey } from '../signup/validation';
+import { STEP_LABELS, flowFor, stepsFor, validateStep, type StepKey } from '../signup/validation';
 
 const MIN_FILL_MS = 10_000;
 const longType = (t: CompanyType) => ANNUAL_ONLY[t].shortLabel;
@@ -94,13 +95,25 @@ export function SignupPage() {
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
   const startedAt = useRef(Date.now());
+  const shownStep = useRef<{ step: StepKey; flow: string } | null>(null);
 
   const steps = stepsFor(state);
   const idx = steps.indexOf(stepKey);
+  const flow = flowFor(state);
   const done = stepKey === 'velkommen';
   const isLast = steps[idx + 1] === 'velkommen';
   const komplet = hasKomplet(state.companies);
   const q = quoteFor(state);
+
+  useEffect(() => {
+    if (stepKey === 'velkommen') return;
+    const stepIndex = steps.indexOf(stepKey);
+    if (stepIndex < 0) return;
+    const previous = shownStep.current;
+    if (previous?.step === stepKey && (previous.flow === flow || stepKey !== 'ydelser')) return;
+    shownStep.current = { step: stepKey, flow };
+    trackSignupStep({ step: stepKey, stepIndex, flow });
+  }, [stepKey, steps, flow]);
 
   useEffect(() => {
     if (first.current) {
@@ -142,6 +155,7 @@ export function SignupPage() {
         leadData,
         trap: state.trap,
       });
+      if (!state.trap) trackSubmit('signup');
       setStepKey('velkommen');
     } catch (e) {
       setFailure((e as Error).message);
@@ -190,6 +204,7 @@ export function SignupPage() {
     const email = state.contact.email;
     return (
       <FlowShell aside={aside}>
+        <div data-clarity-mask="true">
         <H1>Velkommen som kunde</H1>
         <p className="muted">
           {names} er nu tilmeldt. Vi har modtaget din tilmelding og {komplet ? `bekræfter tiden til opstartsmødet på ${email}` : `sender en bekræftelse til ${email}`}.
@@ -225,6 +240,7 @@ export function SignupPage() {
           {komplet && chosenDay && <button type="button" className="btn line" onClick={downloadIcs}>Føj foreslået tid til kalender</button>}
           <Link className="btn" to="/">Gå til forsiden</Link>
         </div>
+        </div>
       </FlowShell>
     );
   }
@@ -238,7 +254,7 @@ export function SignupPage() {
 
   return (
     <FlowShell aside={aside}>
-      <form onSubmit={onSubmit} noValidate>
+      <form onSubmit={onSubmit} noValidate data-clarity-mask="true">
         <Honeypot value={state.trap} onChange={(v) => dispatch({ type: 'trap', value: v })} />
 
         {stepKey === 'ydelser' && (

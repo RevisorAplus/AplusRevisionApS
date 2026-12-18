@@ -20,6 +20,17 @@ export function stepsFor(state: Pick<SignupState, 'companies'>): StepKey[] {
   return ['ydelser', 'virksomheder', ...(k ? (['program'] as StepKey[]) : []), 'vilkaar', ...(k ? (['moede'] as StepKey[]) : []), 'velkommen'];
 }
 
+export type FlowKey = 'komplet' | 'aarsregnskab' | 'blandet';
+
+/** komplet når stepsFor har program, blandet når der også er årsregnskab, ellers kun årsregnskab. */
+export function flowFor(state: Pick<SignupState, 'companies'>): FlowKey {
+  const komplet = stepsFor(state).includes('program');
+  const annual = state.companies.some((c) => c.service === 'aarsregnskab');
+  if (komplet && annual) return 'blandet';
+  if (komplet) return 'komplet';
+  return 'aarsregnskab';
+}
+
 export function validateStep(step: StepKey, s: SignupState): Errors {
   const e: Errors = {};
   if (step === 'ydelser') {

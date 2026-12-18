@@ -52,6 +52,21 @@ describe('guards', () => {
     expect(code).toMatch(/anon_key IS NULL OR anon_key = ''[\s\S]*RAISE WARNING[\s\S]*RETURN NEW[\s\S]*net\.http_post/);
     expect(code).not.toMatch(/lead_data'/);
   });
+  it('does not load ads or clarity before consent', () => {
+    const html = read(join(root, 'index.html')).toLowerCase();
+    expect(html).not.toContain('googletagmanager');
+    expect(html).not.toContain('clarity.ms');
+  });
+  it('site events migration leaves contact_leads alone', () => {
+    const sql = read(join(root, 'supabase/migrations/20261218090000_site_events.sql'));
+    expect(sql.toLowerCase()).not.toContain('contact_leads');
+    expect(sql.toLowerCase()).toContain('enable row level security');
+    expect(sql.toLowerCase()).toContain('revoke all on table public.site_events');
+    expect(sql).not.toMatch(/eyJ/);
+  });
+  it('sitemap lists the privacy policy', () => {
+    expect(read(join(root, 'public/sitemap.xml'))).toContain('https://www.aplusrevision.dk/privatlivspolitik/');
+  });
   it('built html has no price placeholders', () => {
     try {
       const html = read(join(root, 'dist/index.html'));
