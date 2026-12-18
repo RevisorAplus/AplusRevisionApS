@@ -28,7 +28,13 @@ create table public.site_events (
   referrer_host text,
   device text not null,
   test boolean not null default false,
-  constraint site_events_path_check check (path is null or (char_length(path) <= 120 and path ~ '^/[^?#]*$')),
+  constraint site_events_path_check check (
+    path is null or path in (
+      '/', '/ydelser', '/bogforing', '/moms', '/loen', '/aarsregnskab', '/aarsregnskab/bestil',
+      '/raadgivning', '/raadgivning/book', '/priser', '/skat-frister', '/om-os', '/kontakt',
+      '/privatlivspolitik', '/tilmelding', '/vilkaar-og-betingelser', '/databehandleraftale', '/ukendt'
+    )
+  ),
   constraint site_events_step_check check (step is null or step in ('ydelser', 'virksomheder', 'program', 'vilkaar', 'moede')),
   constraint site_events_step_index_check check (step_index is null or step_index between 0 and 10),
   constraint site_events_flow_check check (flow is null or flow in ('komplet', 'aarsregnskab', 'blandet')),
@@ -56,6 +62,10 @@ comment on table public.site_events is
 create index site_events_created_at_idx on public.site_events (created_at);
 create index site_events_visit_id_idx on public.site_events (visit_id);
 create index site_events_event_created_at_idx on public.site_events (event, created_at);
+
+-- step is null for page views and submits, and Postgres allows many nulls. A signup step is unique per visit,
+-- so a corrected ydelser flow updates the same row.
+alter table public.site_events add constraint site_events_visit_step_key unique (visit_id, step);
 
 alter table public.site_events enable row level security;
 
@@ -102,11 +112,34 @@ as $$
       e.visit_id,
       e.event,
       e.step,
+      e.flow,
+      e.created_at,
       (e.created_at at time zone 'Europe/Copenhagen')::date as dag
     from public.site_events e
     where e.test = false
       and (e.created_at at time zone 'Europe/Copenhagen')::date between p_from and p_to
       and (p_utm_source is null or e.utm_source = p_utm_source)
+  ),
+  -- Ydelser is the shared start. A later step decides komplet, aarsregnskab or blandet.
+  latest_step as (
+    select distinct on (visit_id, step)
+      visit_id, step, flow, created_at
+    from ev
+    where event = 'signup_step'
+    order by visit_id, step, created_at desc
+  ),
+  committed as (
+    select
+      s.visit_id,
+      coalesce(
+        (select l.flow from latest_step l
+          where l.visit_id = s.visit_id and l.step is distinct from 'ydelser' and l.flow is not null
+          order by l.created_at desc limit 1),
+        (select l.flow from latest_step l
+          where l.visit_id = s.visit_id and l.step = 'ydelser'
+          order by l.created_at desc limit 1)
+      ) as flow
+    from (select distinct visit_id from latest_step) s
   ),
   days as (
     select generate_series(p_from, p_to, interval '1 day')::date as dag
@@ -137,7 +170,8 @@ as $$
       case s.step
         when 'forside' then (select count(distinct visit_id) from ev where event = 'page_view')
         when 'tilmelding' then (select count(distinct visit_id) from ev where event = 'signup_submit')
-        else (select count(distinct visit_id) from ev where event = 'signup_step' and ev.step = s.step)
+        when 'ydelser' then (select count(distinct visit_id) from latest_step)
+        else (select count(distinct visit_id) from latest_step where step = s.step)
       end,
       null::date,
       s.ord
@@ -151,12 +185,34 @@ as $$
         ('moede', 6),
         ('tilmelding', 7)
     ) as s(step, ord)
+  ),
+  flow_rows as (
+    select
+      'flow'::text,
+      null::date,
+      null::bigint,
+      null::bigint,
+      null::bigint,
+      null::bigint,
+      c.flow,
+      c.visits,
+      null::date,
+      20 + c.ord
+    from (
+      select flow, count(*)::bigint as visits,
+        case flow when 'komplet' then 1 when 'aarsregnskab' then 2 else 3 end as ord
+      from committed
+      where flow in ('komplet', 'aarsregnskab', 'blandet')
+      group by flow
+    ) c
   )
   select kind, dag, visits, page_views, signup_started, signup_submitted, step, step_visits
   from (
     select * from day_rows
     union all
     select * from step_rows
+    union all
+    select * from flow_rows
   ) funnel
   order by kind, sort_day nulls last, sort_step;
 $$;

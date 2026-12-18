@@ -26,7 +26,9 @@ describe('privacy policy', () => {
     for (const title of HEADINGS) expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
     for (const heading of screen.getAllByRole('heading')) expect(heading.textContent?.trim().endsWith('?')).toBe(false);
     expect(screen.getByText('Senest opdateret: 18-12-2026')).toBeInTheDocument();
-    expect(screen.getAllByText(/REGION BEKRÆFTES AF EJER/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/EU \(Irland, eu-west-1\)/).length).toBeGreaterThan(0);
+    expect(document.body.textContent).not.toContain('REGION BEKRÆFTES AF EJER');
+    expect(document.body.textContent).not.toContain('bekræftes af ejeren');
     expect(PUBLIC_PATHS).toContain('/privatlivspolitik');
     expect(seoFor('/privatlivspolitik', 'da').robots).toBe('index,follow');
   });

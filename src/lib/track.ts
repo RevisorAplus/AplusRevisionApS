@@ -15,6 +15,7 @@ type StoredVisit = {
   utm: Utm;
   paths: string[];
   steps: string[];
+  stepFlows: Record<string, string>;
 };
 
 let memoryVisit: StoredVisit | null = null;
@@ -73,6 +74,7 @@ function readStored(): StoredVisit | null {
     if (!parsed || typeof parsed.id !== 'string') return null;
     parsed.paths = Array.isArray(parsed.paths) ? parsed.paths : [];
     parsed.steps = Array.isArray(parsed.steps) ? parsed.steps : [];
+    parsed.stepFlows = parsed.stepFlows && typeof parsed.stepFlows === 'object' ? parsed.stepFlows : {};
     parsed.utm = parsed.utm && typeof parsed.utm === 'object' ? parsed.utm : {};
     return parsed;
   } catch {
@@ -96,6 +98,7 @@ function ensureVisit(): StoredVisit {
     utm: readUtm(typeof location !== 'undefined' ? location.search : ''),
     paths: [],
     steps: [],
+    stepFlows: {},
   };
   memoryVisit = created;
   writeStored(created);
@@ -164,8 +167,12 @@ export function trackSignupStep(input: { step: string; stepIndex: number; flow: 
   if (!STEPS.has(input.step) || !FLOWS.has(input.flow)) return;
   if (!Number.isInteger(input.stepIndex) || input.stepIndex < 0 || input.stepIndex > 10) return;
   const visit = ensureVisit();
-  if (visit.steps.includes(input.step)) return;
-  visit.steps.push(input.step);
+  if (visit.stepFlows[input.step] === input.flow) return;
+  // Only the first step can change flow, when the visitor switches from komplet to årsregnskab.
+  if (visit.stepFlows[input.step] && input.step !== 'ydelser') return;
+  if (!visit.stepFlows[input.step] && visit.steps.includes(input.step) && input.step !== 'ydelser') return;
+  visit.stepFlows[input.step] = input.flow;
+  if (!visit.steps.includes(input.step)) visit.steps.push(input.step);
   writeStored(visit);
   emit(visit, { event: 'signup_step', step: input.step, step_index: input.stepIndex, flow: input.flow });
 }

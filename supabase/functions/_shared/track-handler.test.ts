@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { handleTrack, resetTrackStateForTests } from './track-handler';
+import { PUBLIC_PATHS } from '../../../src/seo.ts';
+import { SITE_PATHS, handleTrack, resetTrackStateForTests } from './track-handler';
 
 const env = { SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'service-role-test' };
 const origin = 'https://www.aplusrevision.dk';
@@ -70,6 +71,29 @@ describe('handleTrack', () => {
     expect(JSON.stringify(init.headers)).not.toContain(ip);
     expect(JSON.stringify(logs)).not.toContain(ip);
     expect(url).not.toContain(ip);
+  });
+
+  it('rejects a path that is not a known page', async () => {
+    expect([...SITE_PATHS].sort()).toEqual([...PUBLIC_PATHS, '/ukendt'].sort());
+    const fetchFn = vi.fn(async () => new Response(null, { status: 201 }));
+    expect((await handleTrack(post({ ...page(), path: '/mette@fjordlys.example' }), env, fetchFn)).status).toBe(400);
+    expect((await handleTrack(post({ ...page(), path: '/hemmelig' }), env, fetchFn)).status).toBe(400);
+    expect(fetchFn).not.toHaveBeenCalled();
+    const res = await handleTrack(post({ ...page(4), path: '/ukendt' }), env, fetchFn);
+    expect(res.status).toBe(204);
+    const row = JSON.parse(String((fetchFn.mock.calls[0] as [string, RequestInit])[1].body));
+    expect(row.path).toBe('/ukendt');
+  });
+
+  it('upserts a signup step so a corrected flow replaces the first one', async () => {
+    const fetchFn = vi.fn(async () => new Response(null, { status: 201 }));
+    const res = await handleTrack(post({
+      visit_id: visit(5), event: 'signup_step', step: 'ydelser', step_index: 0, flow: 'aarsregnskab', device: 'computer',
+    }), env, fetchFn);
+    expect(res.status).toBe(204);
+    const [url, init] = fetchFn.mock.calls[0] as [string, RequestInit];
+    expect(url).toContain('on_conflict=visit_id,step');
+    expect((init.headers as Record<string, string>).Prefer).toContain('merge-duplicates');
   });
 
   it('stops after 60 events per minute and 200 events per visit without storing more', async () => {

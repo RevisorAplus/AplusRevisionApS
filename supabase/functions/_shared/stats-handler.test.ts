@@ -63,6 +63,7 @@ describe('handleStats', () => {
       pages: { path: string; visits: number }[];
       sources: { utm_source: string | null; visits: number; signups: number }[];
       devices: { mobil: number; computer: number };
+      flows: { komplet: number; aarsregnskab: number; blandet: number };
     };
     expect(body.from).toBe('2024-01-01');
     expect(body.days).toHaveLength(366);
@@ -79,8 +80,35 @@ describe('handleStats', () => {
     expect(body.pages.some((page) => page.path === '/hemmelig' || page.path === '/gammel')).toBe(false);
     expect(body.devices).toEqual({ mobil: 1, computer: 1 });
     expect(body.sources.find((source) => source.utm_source === 'homey')).toMatchObject({ visits: 1, signups: 1 });
+    expect(body.flows).toEqual({ komplet: 0, aarsregnskab: 0, blandet: 0 });
     const direct = aggregateEvents(rows, '2024-01-01', '2024-12-31', 'homey');
     expect(direct.pages.map((page) => page.path)).toEqual(['/priser']);
     expect(direct.devices).toEqual({ mobil: 0, computer: 1 });
+  });
+
+  it('counts komplet and aarsregnskab once when the first step was logged as komplet', () => {
+    const at = '2024-06-15T10:00:00.000Z';
+    const later = '2024-06-15T10:05:00.000Z';
+    const both: EventRow[] = [
+      { visit_id: 'a', event: 'signup_step', step: 'ydelser', flow: 'komplet', created_at: at, device: 'computer' },
+      { visit_id: 'a', event: 'signup_step', step: 'virksomheder', flow: 'komplet', created_at: later, device: 'computer' },
+      { visit_id: 'a', event: 'signup_step', step: 'program', flow: 'komplet', created_at: later, device: 'computer' },
+      { visit_id: 'a', event: 'signup_step', step: 'vilkaar', flow: 'komplet', created_at: later, device: 'computer' },
+      { visit_id: 'a', event: 'signup_step', step: 'moede', flow: 'komplet', created_at: later, device: 'computer' },
+      { visit_id: 'a', event: 'signup_submit', created_at: later, device: 'computer' },
+      { visit_id: 'b', event: 'signup_step', step: 'ydelser', flow: 'komplet', created_at: at, device: 'computer' },
+      { visit_id: 'b', event: 'signup_step', step: 'ydelser', flow: 'aarsregnskab', created_at: later, device: 'computer' },
+      { visit_id: 'b', event: 'signup_step', step: 'virksomheder', flow: 'aarsregnskab', created_at: later, device: 'computer' },
+      { visit_id: 'b', event: 'signup_step', step: 'vilkaar', flow: 'aarsregnskab', created_at: later, device: 'computer' },
+      { visit_id: 'b', event: 'signup_submit', created_at: later, device: 'computer' },
+    ];
+    const stats = aggregateEvents(both, '2024-06-15', '2024-06-15', null);
+    const visits = (step: string) => stats.funnel.find((item) => item.step === step)?.visits;
+    expect(visits('ydelser')).toBe(2);
+    expect(visits('program')).toBe(1);
+    expect(visits('moede')).toBe(1);
+    expect(visits('vilkaar')).toBe(2);
+    expect(visits('tilmelding')).toBe(2);
+    expect(stats.flows).toEqual({ komplet: 1, aarsregnskab: 1, blandet: 0 });
   });
 });

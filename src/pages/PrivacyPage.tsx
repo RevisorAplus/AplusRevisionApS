@@ -36,7 +36,7 @@ export function PrivacyPage() {
               Formålet er at oprette dig som kunde eller at svare på din henvendelse. Retsgrundlaget er databeskyttelsesforordningens artikel 6, stk. 1, litra b, når oplysningerne bruges til at indgå eller opfylde en aftale, og litra f, når vi har en legitim interesse i at besvare en henvendelse.
             </p>
             <p>
-              Oplysningerne gemmes i Supabase (region: [REGION BEKRÆFTES AF EJER]). Mails sendes via Resend.
+              Oplysningerne gemmes i Supabase i EU (Irland, eu-west-1). Mails sendes via Resend.
             </p>
           </div>
 
@@ -105,7 +105,7 @@ export function PrivacyPage() {
           <div className="blk">
             <h2>Overførsel uden for EU</h2>
             <p>
-              Clarity og Google Ads kan overføre oplysninger til USA under EU-US Data Privacy Framework, og kun når du har givet samtykke. Supabase-regionen bekræftes af ejeren: [REGION BEKRÆFTES AF EJER].
+              Clarity og Google Ads kan overføre oplysninger til USA under EU-US Data Privacy Framework, og kun når du har givet samtykke. Formularer og den anonyme statistik gemmes i Supabase i EU (Irland, eu-west-1).
             </p>
           </div>
 

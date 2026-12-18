@@ -144,6 +144,19 @@ describe('track', () => {
     expect(localStorage.length).toBe(0);
   });
 
+  it('sends a corrected flow for ydelser and keeps later steps', async () => {
+    trackSignupStep({ step: 'ydelser', stepIndex: 0, flow: 'komplet' });
+    trackSignupStep({ step: 'ydelser', stepIndex: 0, flow: 'aarsregnskab' });
+    trackSignupStep({ step: 'virksomheder', stepIndex: 1, flow: 'aarsregnskab' });
+    trackSignupStep({ step: 'virksomheder', stepIndex: 1, flow: 'komplet' });
+    const bodies = await sent();
+    expect(bodies.map((body) => `${body.step}:${body.flow}`)).toEqual([
+      'ydelser:komplet',
+      'ydelser:aarsregnskab',
+      'virksomheder:aarsregnskab',
+    ]);
+  });
+
   it('falls back to fetch when beacon cannot send', async () => {
     navigator.sendBeacon = () => false;
     const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {

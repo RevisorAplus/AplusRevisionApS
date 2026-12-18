@@ -26,7 +26,37 @@ export interface EventRow {
   utm_medium?: string | null;
   utm_campaign?: string | null;
   device?: string | null;
+  flow?: string | null;
   test?: boolean;
+}
+
+type FlowKey = 'komplet' | 'aarsregnskab' | 'blandet';
+
+function isFlow(value: string | null | undefined): value is FlowKey {
+  return value === 'komplet' || value === 'aarsregnskab' || value === 'blandet';
+}
+
+/** Latest signup step per visit. Ydelser is only the flow when no later step exists. */
+export function signupFlows(rows: EventRow[]): Record<FlowKey, number> {
+  const byVisit = new Map<string, EventRow[]>();
+  for (const row of rows) {
+    if (row.event !== 'signup_step') continue;
+    const list = byVisit.get(row.visit_id) ?? [];
+    list.push(row);
+    byVisit.set(row.visit_id, list);
+  }
+  const counts: Record<FlowKey, number> = { komplet: 0, aarsregnskab: 0, blandet: 0 };
+  for (const list of byVisit.values()) {
+    const later = list
+      .filter((row) => row.step && row.step !== 'ydelser' && isFlow(row.flow))
+      .sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+    const start = list
+      .filter((row) => row.step === 'ydelser' && isFlow(row.flow))
+      .sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+    const flow = later[0]?.flow ?? start[0]?.flow;
+    if (isFlow(flow)) counts[flow] += 1;
+  }
+  return counts;
 }
 
 export function copenhagenToday(now = new Date()): string {
@@ -119,7 +149,9 @@ export function aggregateEvents(rows: EventRow[], from: string, to: string, utm:
       ? clean.filter((row) => row.event === 'page_view')
       : step === 'tilmelding'
         ? clean.filter((row) => row.event === 'signup_submit')
-        : clean.filter((row) => row.event === 'signup_step' && row.step === step);
+        : step === 'ydelser'
+          ? clean.filter((row) => row.event === 'signup_step')
+          : clean.filter((row) => row.event === 'signup_step' && row.step === step);
     return { step, label, visits: unique(matching) };
   });
   const byPath = new Map<string, Set<string>>();
@@ -168,14 +200,14 @@ export function aggregateEvents(rows: EventRow[], from: string, to: string, utm:
     if (value.device === 'mobil') devices.mobil += 1;
     if (value.device === 'computer') devices.computer += 1;
   }
-  return { days, funnel, pages, sources, devices };
+  return { days, funnel, pages, sources, devices, flows: signupFlows(clean) };
 }
 
 async function fetchEvents(env: ServiceEnv, from: string, to: string, utm: string | null, fetchFn: typeof fetch): Promise<EventRow[] | Response> {
   const start = copenhagenMidnightUtc(from).toISOString();
   const end = copenhagenMidnightUtc(addDays(to, 1)).toISOString();
   const filter = [
-    'select=visit_id,event,path,step,created_at,utm_source,utm_medium,utm_campaign,device,test',
+    'select=visit_id,event,path,step,flow,created_at,utm_source,utm_medium,utm_campaign,device,test',
     'test=eq.false',
     `created_at=gte.${encodeURIComponent(start)}`,
     `created_at=lt.${encodeURIComponent(end)}`,

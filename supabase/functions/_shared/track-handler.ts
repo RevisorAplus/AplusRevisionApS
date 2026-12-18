@@ -8,9 +8,31 @@ const FLOWS = new Set(['komplet', 'aarsregnskab', 'blandet']);
 const DEVICES = new Set(['mobil', 'computer']);
 const UTM_RE = /^[a-z0-9._-]{1,64}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const KNOWN = new Set([
+const FIELDS = new Set([
   'visit_id', 'event', 'path', 'step', 'step_index', 'flow',
   'utm_source', 'utm_medium', 'utm_campaign', 'referrer_host', 'device', 'test',
+]);
+
+/** Known pages plus /ukendt. Must stay aligned with PUBLIC_PATHS in src/seo.ts. */
+export const SITE_PATHS = new Set([
+  '/',
+  '/ydelser',
+  '/bogforing',
+  '/moms',
+  '/loen',
+  '/aarsregnskab',
+  '/aarsregnskab/bestil',
+  '/raadgivning',
+  '/raadgivning/book',
+  '/priser',
+  '/skat-frister',
+  '/om-os',
+  '/kontakt',
+  '/privatlivspolitik',
+  '/tilmelding',
+  '/vilkaar-og-betingelser',
+  '/databehandleraftale',
+  '/ukendt',
 ]);
 
 export interface TrackEnv {
@@ -99,7 +121,7 @@ function parseRow(input: unknown): Row | null {
   const src = input as Record<string, unknown>;
   const clean: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(src)) {
-    if (KNOWN.has(key)) clean[key] = value;
+    if (FIELDS.has(key)) clean[key] = value;
   }
   if (typeof clean.visit_id !== 'string' || !UUID_RE.test(clean.visit_id)) return null;
   if (typeof clean.event !== 'string' || !EVENTS.has(clean.event)) return null;
@@ -114,7 +136,7 @@ function parseRow(input: unknown): Row | null {
 
   let path: string | undefined;
   if (present(clean.path)) {
-    if (typeof clean.path !== 'string' || clean.path.length > 120 || !/^\/[^?#]*$/.test(clean.path)) return null;
+    if (typeof clean.path !== 'string' || !SITE_PATHS.has(clean.path)) return null;
     path = clean.path;
   }
   let step: string | undefined;
@@ -208,16 +230,21 @@ export async function handleTrack(req: Request, env: TrackEnv, fetchFn: typeof f
   }
 
   try {
-    const response = await fetchFn(`${env.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/site_events`, {
-      method: 'POST',
-      headers: {
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal',
-      },
-      body: JSON.stringify(row),
-    });
+    const base = `${env.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/site_events`;
+    const headers: Record<string, string> = {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal',
+    };
+    // A corrected ydelser-flow updates the same visit+step instead of storing both.
+    const url = row.event === 'signup_step' ? `${base}?on_conflict=visit_id,step` : base;
+    if (row.event === 'signup_step') headers.Prefer = 'resolution=merge-duplicates,return=minimal';
+    let response = await fetchFn(url, { method: 'POST', headers, body: JSON.stringify(row) });
+    if (!response.ok && row.event === 'signup_step') {
+      headers.Prefer = 'return=minimal';
+      response = await fetchFn(base, { method: 'POST', headers, body: JSON.stringify(row) });
+    }
     if (!response.ok) console.error('track-visit failed', response.status);
   } catch {
     console.error('track-visit failed');

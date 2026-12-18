@@ -95,6 +95,7 @@ export function SignupPage() {
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
   const startedAt = useRef(Date.now());
+  const shownStep = useRef<{ step: StepKey; flow: string } | null>(null);
 
   const steps = stepsFor(state);
   const idx = steps.indexOf(stepKey);
@@ -106,7 +107,12 @@ export function SignupPage() {
 
   useEffect(() => {
     if (stepKey === 'velkommen') return;
-    trackSignupStep({ step: stepKey, stepIndex: steps.indexOf(stepKey), flow });
+    const stepIndex = steps.indexOf(stepKey);
+    if (stepIndex < 0) return;
+    const previous = shownStep.current;
+    if (previous?.step === stepKey && (previous.flow === flow || stepKey !== 'ydelser')) return;
+    shownStep.current = { step: stepKey, flow };
+    trackSignupStep({ step: stepKey, stepIndex, flow });
   }, [stepKey, steps, flow]);
 
   useEffect(() => {
